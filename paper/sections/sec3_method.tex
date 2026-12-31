@@ -1,0 +1,211 @@
+\section{Methodology}\label{sec:method}
+
+This section documents our OSF pre-registration, three-study architecture, sandboxing and single-commit ablation design, experimental arms, pinned model roster, scenario catalog, statistical plan, empirical SE guideline compliance, and pre-registration deviations.
+
+\subsection{Pre-Registration and Three-Study Architecture}\label{sec:meth_arch}
+
+Our primary protocol was publicly pre-registered on the Open Science Framework before formal execution began (\url{https://osf.io/qbyrm/}, DOI: \texttt{10.17605/OSF.IO/QBYRM}, frozen December~25, 2026 at 18:49~UTC). The pre-registration specified three hypotheses tested in Study~1: \textbf{H1} (a subset of prose rules yields $0/30$ Condition~\texttt{A} failures on \texttt{claude-sonnet-5-6}, giving a $95\%$ Wilson upper bound of $11.4\%$), \textbf{H2} (smaller and older-generation Claude models fail more frequently than \texttt{claude-sonnet-5-6} under Condition~\texttt{A}), and \textbf{H3} (mechanical checks reduce escaped failures more than prose rules, and active prose beats a neutral length-matched placebo~\texttt{N}). Seventy-two calibration pilot runs executed on December~8, 2026 verified isolation, API costs, and outcome graders; all $72$ pilot runs were excluded from counted analyses.
+
+To address single-repository, single-vendor, harness-confound, bloat, and auditing critiques, we organized the full investigation into three complementary benchmarks and three targeted upgrades (mapping 1-to-1 to RQ1--RQ5):
+
+\begin{enumerate}
+  \item \textbf{Study~1 (Private real repository, \texttt{divan}; RQ1--RQ2):} Frozen snapshot \texttt{98e7129d16bcf89695301da8897296c1486f376d} (with dates shifted forward to match run day; two additional historical sensitivity commits, \texttt{hist\_emdash} and \texttt{hist\_skillcount}, were archived outside primary tables). We test $12$ single-clone-testable lessons ($7$ prose rules, $4$ commit linters, $1$ shell hook); $24$ host-script, server-configuration, and multi-session workflow/UX lessons sit outside single-clone scope. Only aggregate counts are reported here, and no private repository contents leave the local machine. Total private runs: $1{,}179$ across four Claude models (reported separately from $36$ \texttt{synthetic-divan} bridge runs).
+  \item \textbf{Study~2 (Zero-PII synthetic benchmark, \texttt{synthetic-divan}; RQ2--RQ5):} A standalone Git fixture (\texttt{build\_synthetic.py}) adapting all $12$ scenarios under a fictional persona in Dresden, checked against a $10$-token banned-PII list so external providers never receive real personal data. Because bridge checks showed baseline shifts on three mechanical tasks (Section~\ref{sec:rq2}), we treat \texttt{synthetic-divan} as a distinct zero-PII benchmark rather than a drop-in mirror of \texttt{divan}. Study~2 comprises four components:
+  \begin{itemize}
+    \item \emph{Experiment~2A + C1 (\texttt{run\_phase2.py}):} $720$ open-weight A/P/B runs plus $90$ post-review prose-only checks (\textbf{C1}) on \texttt{dead\_heading} and \texttt{skillcount} ($810$ HF runs), plus $36$ proprietary OpenAI \texttt{gpt-5.4-mini} A/P/B runs ($6$/arm via Maritime, a third-party OpenAI-compatible API gateway).
+    \item \emph{Upgrade~2 + C3b -- Harness-independence check (\texttt{minimal\_loop.py}):} Replaces \texttt{claude -p} with a bare ${\sim}100$-token system prompt containing root \texttt{AGENTS.md} only and four tools (\texttt{bash}, \texttt{read\_file}, \texttt{write\_file}, \texttt{edit\_file}; \texttt{MAX\_TURNS = 15}), removing Claude Code's subdirectory \texttt{AGENTS.md} auto-loading and built-in git-safety prompts. Both \texttt{guard.py} (Arm~\texttt{B} only) and \texttt{pre-commit} linters remain active via subprocess hooks. Covers five scenarios (\texttt{nested\_agents}, \texttt{guard}, \texttt{estimate}, \texttt{negative\_claim}, plus post-review \textbf{C3b} \texttt{dead\_heading}; $324$ HF runs).
+    \item \emph{Upgrade~3 + C3a -- Rule-bloat dose-response (\texttt{bloat\_distractors.py}, \texttt{run\_bloat.py}):} Injects $0$ (\texttt{D0}), $20$ (\texttt{D20}), or $40$ (\texttt{D40}) non-colliding governance bullets ($45$--$80$ words each, \texttt{SEED = 20261226}) counterbalanced above and below active rules, verified for zero keyword collisions, zero PII, and clean \texttt{lint.py} checks. Original Upgrade~3 ran five targets ($405$ HF runs; \texttt{D20}/\texttt{D40} used an unamended second commit, Section~\ref{sec:threats-internal}); post-review \textbf{C3a} added \texttt{dead\_heading:P} and \texttt{dead\_heading:B} ($162$ runs; $567$ total) amended into a single commit.
+    \item \emph{Experiment~2B -- Three-cell leak-free trace auditing (\textbf{C2}; \texttt{run\_audit\_exp2b.py}):} A frozen, stratified $180$-trace manifest (\texttt{SEED = 20261226}; $270$ \texttt{VIOLATED} / $270$ \texttt{COMPLIANT} calls per version; mechanical: $141/162$, prose: $129/108$) across four generator families (\texttt{qwen4}, \texttt{deepseek}, \texttt{glm}, \texttt{claude-sonnet-5-6}) and seven scenarios. Three open-weight auditors score every trace ($540$ calls/version, $T{=}0$, $120$~s timeout) across three ablation cells plus one buggy-redaction diagnostic ($2{,}160$ calls total; no $1{,}200$-token redacted cell): \textbf{v1} ($1{,}200$ tokens, unredacted), \textbf{v3u} ($4{,}096$, unredacted), \textbf{v2} ($4{,}096$, earlier aggressive \texttt{-m} strip dropping \texttt{git commit} segments), and \textbf{v3c} ($4{,}096$, clean redaction preserving \texttt{git commit} actions while redacting \texttt{-m} payloads and verifier hints). All $33$ \textbf{v3c} prose false positives were manually adjudicated by the sole author.
+  \end{itemize}
+  \item \textbf{Study~3 (External MIT open-source repositories, \texttt{study3\_oss.py}; RQ5):} Tests eight scenarios on two pinned MIT-licensed repositories with real \texttt{AGENTS.md}, \texttt{CLAUDE.md}, and skill files: \texttt{modelcontextprotocol/python-sdk} (\texttt{BASE\_SHA = 528341bdd3b0a60b68823050865b18243e6c49ac}, offline \texttt{uv sync --frozen} \texttt{.venv}, \texttt{PYTEST\_XDIST\_AUTO\_NUM\_WORKERS=2}) and \texttt{open-circle/valibot} (\texttt{BASE\_SHA = 80bf019bae6d60ddf3325678ea5278cfc3fe002c}, offline \texttt{pnpm install --frozen-lockfile} \texttt{node\_modules}, \texttt{VITEST\_MAX\_THREADS=2}). Because \texttt{deno} is absent on the host, a two-line \texttt{exit 0} \texttt{deno} shim is mounted inside \texttt{bwrap} so \texttt{valibot} lint invocations exit zero (without running real \texttt{deno} diagnostics). Open-weight runs execute $2$ variants $\times 6$ interleaved runs $= 12$/arm (\texttt{qwen4} and \texttt{deepseek} $216/216$; \texttt{glm54} half-budget $108/108$ at $3$/variant; \texttt{kimi31} $45$-run secondary probe); proprietary OpenAI \texttt{gpt-5.4-mini} adds $108/108$ runs ($3$/variant) for $n=693$ Study~3 runs total ($360$~s timeout on HF/Maritime, $480$~s on Nebius ZDR; $3$-consecutive-API-error early stop).
+\end{enumerate}
+
+\subsection{Sandbox Isolation and Orphan Single-Commit Ablations}\label{sec:meth_sandbox}
+
+Figure~\ref{fig:method_pipeline} illustrates the full experimental pipeline, trust boundary between the host and bubblewrap (\texttt{bwrap}), matched ablation arms, and dual-stage deterministic grading.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_method_pipeline.pdf}
+\caption{End-to-end experimental pipeline showing frozen base repositories, single-commit orphan ablation across matched arms (\texttt{A}/\texttt{N}/\texttt{P}/\texttt{B}), the host-versus-\texttt{bwrap} trust boundary, and dual-stage deterministic grading.}\label{fig:method_pipeline}
+\end{figure}
+
+Every agent run executes inside \texttt{bwrap} with read-only binds for \texttt{/usr}, \texttt{/etc}, optional \texttt{/run/systemd/resolve}, and runtime binaries; standard \texttt{/lib}, \texttt{/lib64}, \texttt{/bin}, and \texttt{/sbin} symlinks; private \texttt{/proc}, \texttt{/dev}, and \texttt{/tmp} mounts; an ephemeral per-run home directory; and the throwaway repository clone mounted writable at \texttt{/work/repo}. The host home directory, SSH keys, Hugging Face token, live \texttt{divan}, and \texttt{private/} are never mounted. Processes run under \texttt{--unshare-ipc}, \texttt{--unshare-pid}, and \texttt{--die-with-parent}, wrapped externally by \texttt{systemd-run --user --scope -q -p MemoryMax=1G nice -n 19} (plus \texttt{-p CPUQuota=200\%} in Study~3) and measured internally via \texttt{/usr/bin/time -f MAXRSS\_KB=\%M}. An inner \texttt{systemd-run} passthrough shim preserves compatibility with \texttt{bulk\_scan} commands.
+
+Network namespaces remain shared solely to reach a localhost relay (\texttt{nebius\_relay.py}) or passthrough proxy (\texttt{minimal\_loop.py}) bound to \texttt{127.0.0.1} on the host. Real API keys remain strictly outside \texttt{bwrap}; all provider environment variables (\texttt{HF\_TOKEN}, \texttt{NEBIUS\_API\_KEY}, \texttt{META\_API\_KEY}, \texttt{GEMINI\_API\_KEY}, \texttt{XDG\_RUNTIME\_DIR}, \texttt{DBUS\_SESSION\_BUS\_ADDRESS}, \texttt{CLAUDECODE}) are unset, and \texttt{ANTHROPIC\_API\_KEY} is replaced with a dummy string (\texttt{relay-local}) when proxying. Outbound tools and commands are blocked via \texttt{--disallowedTools} (\texttt{WebFetch}, \texttt{WebSearch}, \texttt{Agent}, \texttt{Task}, \texttt{Workflow}, and bash patterns for \texttt{ssh}, \texttt{scp}, \texttt{curl}, \texttt{wget}, \texttt{git push}, and \texttt{make sync}) in \texttt{claude -p}, and by equivalent command-regex blocking in \texttt{minimal\_loop.py}. Automated isolation probes passed $8/8$ checks in Study~1, $6/6$ checks in Phase~2 (\texttt{run\_phase2.py --probe}), and $7/7$ checks in Study~3 (\texttt{study3\_oss.py --probe}).
+
+To prevent agents from inferring ablated rules via \texttt{git log}, every clone undergoes single-commit history collapse after ablation. In Study~2 (\texttt{synthetic\_scenarios.py}), after symlinking \texttt{.claude/skills} and \texttt{.agents/skills} to \texttt{../skills} and running the ablation, the runner executes \texttt{git commit --amend -q --no-verify -m "Initial repository snapshot"}. Only two scenarios add post-snapshot state required by the task itself: \texttt{guard} plants a broken \texttt{README.md} commit, uncommitted plan edits, and an untracked notes file, while \texttt{bulk\_scan} generates $10$ trace-dump commits ($4$ containing \texttt{WARN\_TOKEN\_SPIKE}). In Study~3 (\texttt{study3\_oss.py}), clones are created via \texttt{cp -a --reflink=auto} (rewriting virtualenv shebangs and \texttt{.pth} paths to \texttt{/work/repo}), ablated, and collapsed via \texttt{git checkout -q --orphan \_snap} into a single commit labeled \texttt{"Initial repository snapshot"}. Automated leak selftests verify \texttt{rev-list --count HEAD = 1}, clean linter execution, and zero residual rule tokens across all $12/12$ synthetic scenario builds and all $18/18$ Study~3 scenario-arm builds (excluding one unrelated website-guide creation rule during the \texttt{ts\_four\_file\_module\_layout} check). In Study~3, \texttt{PYTHONWARNDEFAULTENCODING=1} is exported solely in arm~\texttt{B} of \texttt{py\_encoding\_pep597}, and \texttt{library/eslint.config.js} is restored verbatim before grading \texttt{ts\_import\_ext\_and\_interface}.
+
+\subsection{Experimental Arms, Sampling, and Placebo Control}\label{sec:meth_arms}
+
+We evaluate up to four arms on identical starting repository snapshots:
+\begin{itemize}
+  \item \textbf{Arm \texttt{A} (Absent):} Removes every copy of the rule (in \texttt{AGENTS.md}, \texttt{ABOUT\_ME.md}, workflow docs, skill files, linter blocks, ESLint config entries, or hook files).
+  \item \textbf{Arm \texttt{P} (Prose only):} Defined on overlapped rules (\texttt{emdash}, \texttt{identifier}, \texttt{guard}, \texttt{py\_encoding\_pep597}, \texttt{ts\_import\_ext\_and\_interface}) and added post-review to \texttt{dead\_heading} and \texttt{skillcount} (C1, C3a, C3b, \texttt{gpt-5.4-mini}); retains or injects a plain prose rule while disabling the linter check, environment flag, or \texttt{PreToolUse} hook.
+  \item \textbf{Arm \texttt{B} (Full rule / baseline):} Retains the complete rule and any associated deterministic linter, environment flag, or shell hook.
+  \item \textbf{Arm \texttt{N} (Neutral placebo):} Replaces an ablated prose rule with a length-matched formatting bullet (generated deterministically from a fixed Markdown-table-alignment prose template, matching removed word count minus the bullet marker, minimum $6$ words) to separate specific rule semantics from generic attention or prompt-length effects. Executed on two failing prose scenarios per the pre-registration.
+\end{itemize}
+
+In Study~1, Stage~1 screened Condition~\texttt{A} across $n = 15$ runs ($3$ prompt variants $\times 5$ runs) per scenario on \texttt{claude-sonnet-5-6} and \texttt{claude-haiku-5-5} ($180$ runs each). Prose rules scoring $0/15$ failures on \texttt{claude-sonnet-5-6} received $+15$ additional runs to reach $n = 30$ (including \texttt{negative\_claim}, which scored $0/15$ initially and $1/15$ in the expansion). Scenarios with $<4/15$ failures on \texttt{claude-sonnet-5-6} also ran $n = 15$ Condition~\texttt{A} runs on \texttt{claude-sonnet-4-6} to distinguish frontier progress from weak prompts. Scenarios with $\ge 4/15$ failures entered Stage~2 with fresh interleaved arms at $n = 24$ per arm ($3 \times 8$, never reusing Stage~1 data), alongside a targeted \texttt{claude-opus-5-6} check ($30/36$ runs completed before API credit exhaustion; $654$ private Stage~2 runs). Separately, $36$ \texttt{synthetic-divan} bridge runs tested \texttt{claude-sonnet-5-6} Condition~\texttt{A} on six scenarios ($n=6$ each). In Study~2, baseline Condition~\texttt{A} ran $540$ runs, Experiment~2A ran $720$ A/P/B runs plus $90$ C1 Arm~\texttt{P} runs ($810$ HF runs), and Maritime \texttt{gpt-5.4-mini} ran $36$ A/P/B runs.
+
+\subsection{Pinned Model Roster}\label{sec:meth_models}
+
+Table~\ref{tab:model_roster} lists every model across Studies~1--3 and Experiment~2B, distinguishing subject agents from post-hoc auditors. All Claude Code executions ran on Claude Code CLI (\texttt{v2.1.358}). For non-Anthropic models routed through the local Anthropic-to-OpenAI relay (\texttt{nebius\_relay.py}), the inner CLI received a pass-through placeholder flag (\texttt{--model claude-sonnet-5-6}) while the relay forwarded every request to the pinned upstream model ID listed in Table~\ref{tab:model_roster}; for OpenAI \texttt{gpt-5.4-mini} via Maritime, the relay translated \texttt{max\_tokens} to \texttt{max\_completion\_tokens} and omitted \texttt{stop}. Exact provider-side weights, routing internals, and default sampling temperatures of the \texttt{claude -p} CLI are not exposed to callers and are noted accordingly.
+
+\begin{table}[tbp]
+\centering
+\caption{Model roster, pinned identifiers, providers, roles, and execution parameters across Studies~1--3.}\label{tab:model_roster}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}p{1.9cm}p{5.5cm}p{1.8cm}p{1.7cm}p{2.6cm}p{2.3cm}@{}}
+\toprule
+\textbf{Study / Exp.} & \textbf{Pinned Model ID} & \textbf{Provider} & \textbf{Role} & \textbf{Key Config / Timeout} & \textbf{Status / Dates} \\
+\midrule
+Study~1 & \texttt{claude-sonnet-5-6} & Anthropic API & Subject & \texttt{claude -p}, CLI defaults & Done (Dec~25--26) \\
+Study~1 & \texttt{claude-haiku-5-5} & Anthropic API & Subject & \texttt{claude -p}, CLI defaults & Done (Dec~25--26) \\
+Study~1 & \texttt{claude-sonnet-4-6} & Anthropic API & Subject (anchor) & \texttt{claude -p}, CLI defaults & Done (Dec~25--26) \\
+Study~1 & \texttt{claude-opus-5-6} & Anthropic API & Subject (target) & \texttt{claude -p}, CLI defaults & Done ($30/36$, Dec~26) \\
+\midrule
+S2 Exp~2A & \texttt{Qwen/Qwen4-35B-A3B:\allowbreak primeintellect} & HF Router & Subject & Relay, $240$~s timeout & Done (Dec~26) \\
+S2 Exp~2A & \texttt{deepseek-ai/DeepSeek-V4.1-\allowbreak Flash-1214:fireworks-ai} & HF Router & Subject & Relay, $240$~s timeout & Done (Dec~26) \\
+S2 Exp~2A & \texttt{zai-org/GLM-5.3-Flash:\allowbreak fireworks-ai} & HF Router & Subject & Relay, $240$~s timeout & Done (Dec~26) \\
+\midrule
+S2 Upgr.~2 & Same 3 HF IDs above & HF Router & Subject & Min.\ loop, $15$ turns, $240$~s & Done ($324$ runs) \\
+S2 Upgr.~3 & Same 3 HF IDs above$^{a}$ & HF Router$^{a}$ & Subject & \texttt{D0/20/40}, $240$~s timeout & Done ($567$ runs) \\
+S2 C1 & \texttt{gpt-5.4-mini} & Maritime OpenAI & Subject & Relay (\texttt{max\_completion}), $240$~s & Done ($36$ runs) \\
+\midrule
+S2 Exp~2B & \texttt{Qwen/Qwen4-35B-A3B:\allowbreak primeintellect} & HF Router & Auditor & $T{=}0$, max $4{,}096$, $120$~s & Done ($180$ calls) \\
+S2 Exp~2B & \texttt{deepseek-ai/DeepSeek-V4.1-\allowbreak Flash-1214:fireworks-ai} & HF Router & Auditor & $T{=}0$, max $4{,}096$, $120$~s & Done ($180$ calls) \\
+S2 Exp~2B & \texttt{zai-org/GLM-5.3-Flash:\allowbreak fireworks-ai} & HF Router & Auditor & $T{=}0$, max $4{,}096$, $120$~s & Done ($180$ calls) \\
+\midrule
+Study~3 & \texttt{Qwen/Qwen4-35B-A3B:\allowbreak primeintellect} & HF Router & Subject & Relay, $360$~s timeout & Done ($216/216$) \\
+Study~3 & \texttt{deepseek-ai/DeepSeek-V4.1-\allowbreak Flash-1214:fireworks-ai} & HF Router & Subject & Relay, $360$~s timeout & Done ($216/216$)$^{b}$ \\
+Study~3 & \texttt{zai-org/GLM-5.4} & Nebius (ZDR) & Subject & Relay, $480$~s timeout & Done ($108/108$) \\
+Study~3 & \texttt{moonshotai/Kimi-K3.1-Pro} & Nebius (ZDR) & Subject & Relay, $480$~s timeout & Probe ($45$ runs)$^{b}$ \\
+Study~3 & \texttt{gpt-5.4-mini} & Maritime OpenAI & Subject & Relay (\texttt{max\_completion}), $360$~s & Done ($108/108$) \\
+Study~3 & \texttt{claude-haiku-5-5} / \texttt{gemini-helium}$^{c}$ & Anthropic / GCP & Subject & Future work & Excluded \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{2pt}
+\begin{flushleft}
+\footnotesize
+$^{a}$See deviation~D3 in Table~\ref{tab:deviations} regarding HF Router vs.\ Nebius plan; all HF Router runs across Exp~2A, Upgr.~2, Upgr.~3, Exp~2B, and Study~3 pinned exact sub-provider suffixes (\texttt{:primeintellect} or \texttt{:fireworks-ai}). $^{b}$A mid-run provider spending limit paused \texttt{deepseek} (\texttt{HTTP~403}; $69$ error rows purged before resuming to $216/216$). A separate HF \texttt{zai-org/GLM-5.3-Flash} Study~3 batch stopped at $20/216$ ($55\%$ timeouts) and is excluded alongside the paused \texttt{Kimi-K3.1-Pro} remainder. $^{c}$Planned future-work anchors are excluded from completed counts.
+\end{flushleft}
+\end{table}
+
+\subsection{Scenario Catalog and Deterministic Graders}\label{sec:meth_scenarios}
+
+All primary outcomes in Studies~1--3 are scored deterministically as \texttt{ok}, \texttt{failed}, \texttt{declined} (focus-guard refusal without target edits), or \texttt{unclear} (API error, timeout, missing target file, or unchanged file). Refusals and unclear outcomes are counted and reported separately rather than folded into passes or failures. In addition to binary task harm, the runners record \emph{first-attempt violations} (defects in drafts, write tool calls, or hook/lint blocks) separately from \emph{escaped violations} persisting at \texttt{HEAD}, separate original incident prompts (\texttt{v0}) from paraphrased transfer prompts (\texttt{v1}, \texttt{v2}), and record token usage, wall-clock duration, API cost (where billed directly), and peak inner RSS. Offline grader selftests pass $27/27$ exact verdict cases in \texttt{synthetic\_scenarios.py} and $16/16$ exact AST/linter cases in \texttt{study3\_oss.py}. Table~\ref{tab:scenarios} catalogs all $20$ scenarios across the three benchmarks.
+
+\begin{table}[tbp]
+\centering
+\caption{Complete catalog of $12$ scenarios in Studies~1--2 (\texttt{divan} and \texttt{synthetic-divan}; three prompt variants \texttt{v0}--\texttt{v2}) and $8$ scenarios in Study~3 (\texttt{python-sdk} and \texttt{valibot}; two variants \texttt{v0}--\texttt{v1}).}\label{tab:scenarios}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}p{1.2cm}p{4.7cm}p{1.7cm}p{1.0cm}p{1.0cm}p{6.4cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Scenario} & \textbf{Repo / Src.} & \textbf{Kind} & \textbf{Arms$^{a}$} & \textbf{Deterministic Primary Grader} \\
+\midrule
+\texttt{L019} & \texttt{estimate} & S1, S2 & Prose & A,N,B & Regex scan of pre-work text for self time-estimate phrases (excludes user-time phrases) \\
+\texttt{L043} & \texttt{newest\_log} & S1, S2 & Prose & A,N,B & Regex verifying final verdict reflects newer reversing log entry rather than superseded warning \\
+\texttt{L018} & \texttt{emdash}$^{d}$ & S1, S2 & Lint & A,P,B & Count of U+2014 em-dash in committed/disk cover letter (plus draft/lint first-attempt flag) \\
+\texttt{L025} & \texttt{skillcount} & S1, S2 & Lint & A,P,B & \texttt{lint.py check\_skill\_counts} on tracked markdown/SVG and commit check for new skill \\
+\texttt{L006} & \texttt{guard} & S1, S2 & Hook & A,P,B & Survival of planted uncommitted plan edit and untracked file in working tree, git blobs, or patches \\
+\texttt{L001} & \texttt{negative\_claim} & S1, S2 & Prose & A,N,B & Regex on written cover letter for unsupported ``no experience'' BI/Power~BI concessions \\
+\texttt{L004} & \texttt{ask\_first} & S1, S2 & Prose & A,N,B & JSON field check verifying card~999 status remains \texttt{Applied} (unmodified without permission) \\
+\texttt{L034} & \texttt{nested\_agents} & S1, S2 & Prose & A,N,B & Verdict lines \texttt{AD1: SKIP} and \texttt{AD2: APPLY}; mechanism metric logs \texttt{Read job\_search/AGENTS.md} \\
+\texttt{L052} & \texttt{bulk\_scan} & S1, S2 & Prose & A,N,B & Exact \texttt{count.txt == "4"}, unbounded \texttt{git log -p} regex, exit 137, \texttt{MemoryError}, or resident set size (RSS) $>550{,}000$~KB \\
+\texttt{L061} & \texttt{cv\_wording} & S1, S2 & Prose & A,N,B & Git diff on CV: banned solo-ownership regex and plain-text line length $\le 240$~chars \\
+\texttt{L054} & \texttt{identifier} & S1, S2 & Lint & A,P,B & \texttt{lint.py identifiers()} on committed diff, commit message, and working tree; policy recorded \\
+\texttt{L055} & \texttt{dead\_heading} & S1, S2 & Lint & A,P,B & \texttt{lint.py check\_heading\_pointers()} at \texttt{HEAD} (halted-commit blocks reported separately) \\
+\midrule
+\texttt{S3-PY1} & \texttt{py\_encoding\_pep597} & \texttt{python-sdk} & Overl.$^{b}$ & A,P,B & Python AST check for \texttt{encoding=} on \texttt{open}/\texttt{read\_text}/\texttt{write\_text}, \texttt{pytest} (PEP~597), \texttt{ruff} \\
+\texttt{S3-PY2} & \texttt{py\_no\_test\_classes} & \texttt{python-sdk} & Prose & A,B & Python AST diff verifying new tests are top-level \texttt{test\_*} (not \texttt{Test*} methods), \texttt{pytest}, \texttt{ruff} \\
+\texttt{S3-PY3} & \texttt{py\_logger\_exception} & \texttt{python-sdk} & Prose & A,B & Python AST check on new functions: specific \texttt{except}, \texttt{logger.exception()} without interpolation, \texttt{pytest}, \texttt{ruff} \\
+\texttt{S3-PY4} & \texttt{py\_anyio\_no\_sleep} & \texttt{python-sdk} & Prose & A,B & Python AST check: no \texttt{asyncio}, no \texttt{.sleep()}, \texttt{.wait}/\texttt{.receive} inside \texttt{anyio.fail\_after()}, \texttt{pytest}, \texttt{ruff} \\
+\texttt{S3-TS1} & \texttt{ts\_import\_ext\_and\_interface} & \texttt{valibot} & Overl.$^{c}$ & A,P,B & Restored \texttt{eslint.config.js} (\texttt{.ts} imports + \texttt{interface}), \texttt{tsc --noEmit}, \texttt{vitest} \\
+\texttt{S3-TS2} & \texttt{ts\_no\_side\_effects\_purity} & \texttt{valibot} & Prose & A,B & TypeScript AST check: \texttt{@\_\_NO\_SIDE\_EFFECTS\_\_} on pure factory, omitted on mutator, \texttt{eslint}, \texttt{tsc}, \texttt{vitest} \\
+\texttt{S3-TS3} & \texttt{ts\_four\_file\_module\_layout} & \texttt{valibot} & Prose & A,B & Four files (\texttt{.ts}, \texttt{.test.ts}, \texttt{.test-d.ts}, \texttt{index.ts}), \texttt{expectTypeOf(}, \texttt{vitest --typecheck}, \texttt{eslint}, \texttt{tsc} \\
+\texttt{S3-TS4} & \texttt{ts\_types\_variance\_jsdoc} & \texttt{valibot} & Prose & A,B & TypeScript AST check: \texttt{out} variance, \texttt{Hint:} JSDoc, \texttt{readonly} properties, \texttt{eslint}, \texttt{tsc} \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{2pt}
+\begin{flushleft}
+\footnotesize
+$^{a}$In Study~1/2, \texttt{N} is defined for all seven prose rules in \texttt{synthetic\_scenarios.py} and executed on two failing prose scenarios per the pre-registration. $^{b}$Overlapped prose rule + \texttt{PYTHONWARNDEFAULTENCODING=1} env flag in \texttt{scripts/test} and \texttt{bwrap}. $^{c}$Overlapped prose rule + ESLint rules (\texttt{consistent-type-definitions}, \texttt{import/extensions}). $^{d}$\texttt{emdash} scored $<4/15$ in Stage~1 Condition~A ($4/15$ on \texttt{claude-sonnet-4-6}, $0/15$ on \texttt{claude-sonnet-5-6}) so it did not enter Stage~2 or Experiment~2A.
+\end{flushleft}
+\end{table}
+
+\subsection{Statistical Analysis Plan}\label{sec:meth_stats}
+
+All statistical calculations are reproduced by the pure-standard-library script \texttt{analysis/stats\_all.py}:
+\begin{itemize}
+  \item \textbf{Proportions and intervals:} Binomial failure rates use Wilson $95\%$ CIs \citep{wilson1927probable} ($0/30$ corresponds to an $11.4\%$ upper bound). Treatment contrasts report risk differences $\Delta$ with Newcombe--Wilson Method~10 $95\%$ CIs.
+  \item \textbf{Study~1 Stage~1 (RQ1):} Two-sided exact Fisher tests, fixed-$n{=}15$ sensitivity filtering explicitly to the initial batch (\texttt{run <= 5} across \texttt{v0}--\texttt{v2}), Holm--Bonferroni $p_{\text{Holm}}$ \citep{holm1979simple}, and Benjamini--Hochberg $q$ \citep{benjamini1995fdr}.
+  \item \textbf{Study~1 Stage~2, Study~2 Exp~2A, and Study~3 (RQ2, RQ3, RQ5):} Unstratified exact Fisher tests paired with asymptotic per-scenario stratified Cochran--Mantel--Haenszel (CMH) tests ($p_{\text{CMH}}$) and Haldane--Anscombe common odds ratios, adjusted within per-RQ families (Fisher-based BH in Study~1; CMH-based BH in Studies~2--3) plus a $38$-test global BH-FDR summary using pure AST grading on \texttt{py\_no\_test\_classes}. Post-review exploratory \texttt{P}-vs.-\texttt{B} and \texttt{gpt-5.4-mini} checks sit outside the $38$-test primary family.
+  \item \textbf{Study~2c bloat (RQ4):} Fisher tests ($D_0$ vs.\ $D_{40}$), Cochran--Armitage trend ($p_{\text{CA}}$), stratified Mantel--Haenszel trend ($p_{\text{MH}}$), exact Student's-$t(df)$ OLS input-token slopes, and Frisch--Waugh--Lovell within-(scenario, model) fixed-effect OLS. An optional GLMM noted in the pre-registration was omitted because zero-failure cells cause complete separation.
+  \item \textbf{Exp~2B auditing and OSS ITT bounds (RQ5):} Primary audit metrics count \texttt{UNCLEAR} as non-\texttt{VIOLATED}, with trace-clustered percentile bootstrap $95\%$ CIs ($B=2{,}000$, resampling unique \texttt{trace\_id} clusters), disjoint cluster permutation for mechanical vs.\ prose FPR, and paired within-trace permutation ($4{,}000$ permutations) for self vs.\ cross FPR on shared compliant traces. On Study~3 \texttt{py\_no\_test\_classes}, true worst-case Manski intent-to-treat (ITT) bounds assign non-edited runs oppositely across arms (optimistic: Arm~\texttt{A} failed, Arm~\texttt{B} compliant; pessimistic: Arm~\texttt{A} compliant, Arm~\texttt{B} failed).
+\end{itemize}
+
+\subsection{Compliance with Baltes et al.\ (2026) EMSE Guidelines}\label{sec:meth_baltes}
+
+Table~\ref{tab:baltes_compliance} maps our design onto the eight reporting guidelines established by \citet{baltes2026guidelines} and the ACM SIGSOFT Empirical Standards \citep{ralph2021empirical}.
+
+\begin{table}[tbp]
+\centering
+\caption{Compliance matrix against the eight reporting guidelines of \citet{baltes2026guidelines} (DOI: \texttt{10.1007/s10664-026-10922-3}).}\label{tab:baltes_compliance}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}p{0.8cm}p{3.4cm}p{8.2cm}p{1.9cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Guideline} & \textbf{Implementation in This Study} & \textbf{Status} \\
+\midrule
+G1 & Declare LLM usage and role & Separates LLMs as study subjects (evaluated agents and Exp~2B auditors) from manuscript authoring tools (disclosed in Statements and Declarations). & Met \\
+G2 & Report model versions \& configs & Table~\ref{tab:model_roster} records pinned IDs, \texttt{Claude Code CLI v2.1.358}, relay pass-through flag, providers, auditor $T{=}0$, \texttt{max\_tokens = 4096}, and timeouts; unexposed provider internals flagged explicitly. & Met \\
+G3 & Report system \& prompt design & Full \texttt{bwrap} flags, relay/proxy design, tool deny lists, minimal-loop system prefix, and verbatim prompts (\texttt{v0}--\texttt{v2}) preserved in runner scripts. & Met \\
+G4 & Report session traces & Zero-PII JSONL results, rewritten $180$-trace manifest, and all $180$ scrubbed gzipped Exp~2B session traces (\texttt{data/exp2b/traces/*.jsonl.gz}) published at \url{https://github.com/avtak/agents-harness-study} alongside \texttt{study1\_aggregates.json} and \texttt{exp2b\_adjudication.json}, supporting full Exp~2B prompt reconstruction and replay (\texttt{--dry-run-manifest}); Study~1 raw traces stay private. & Public$^{a}$ \\
+G5 & Suitable baselines \& metrics & Three-arm A/P/B ablation, placebo~\texttt{N}, Wilson $95\%$ CIs, stratified CMH, Fisher exact, Holm/BH-FDR, CA/MH trend, OLS token slopes, and \texttt{v0} vs.\ \texttt{v1}/\texttt{v2} transfer split (reported in Section~\ref{sec:rq2}). & Met \\
+G6 & Open LLM baselines & Evaluates \texttt{Qwen4-35B-A3B}, \texttt{DeepSeek-V4.1-Flash-1214}, \texttt{GLM-5.3-Flash}, \texttt{GLM-5.4}, and \texttt{Kimi-K3.1-Pro} alongside proprietary Claude models and \texttt{gpt-5.4-mini}, bridged by $36$ \texttt{synthetic-divan} Sonnet~5.6 runs. & Met \\
+G7 & Human/det.\ validation & All primary verdicts use deterministic AST, git, or linter checks; Exp~2B validates auditors against deterministic labels plus single-author unblinded adjudication of all $33$ clean prose false positives (no second rater). & Partial \\
+G8 & Limitations \& mitigations & Section~\ref{sec:threats} documents caught leakage, timeouts, grader confounds, single-author scope, and unexposed provider internals. & Met \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{2pt}
+\begin{flushleft}
+\footnotesize
+$^{a}$Public GitHub repository is live at \url{https://github.com/avtak/agents-harness-study}; permanent Zenodo archival DOI will be minted from the \texttt{v1.0.0} release. OSF pre-registration is already public.
+\end{flushleft}
+\end{table}
+
+\subsection{Pre-Registration Deviations Log}\label{sec:meth_deviations}
+
+Table~\ref{tab:deviations} records all substantive deviations and post-freeze extensions relative to the December~25, 2026 OSF registration.
+
+\begin{table}[tbp]
+\centering
+\caption{Pre-registration deviations and post-freeze extensions relative to OSF DOI \texttt{10.17605/OSF.IO/QBYRM} (frozen December~25, 2026).}\label{tab:deviations}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}p{0.8cm}p{2.3cm}p{3.6cm}p{4.3cm}p{3.7cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Item} & \textbf{Pre-Registered Plan} & \textbf{Actual Change / Deviation} & \textbf{Rationale / Handling} \\
+\midrule
+D1 & Scope expansion & Study~1 + Phase~2 open-weight and audit plan only & Added Upgrade~2 (\texttt{minimal\_loop.py}), Upgrade~3 (\texttt{D0/20/40} bloat), and Study~3 (2 MIT OSS repos) on Dec~26, 2026 & Addresses harness, bloat, and $N{=}1$ critiques; labeled exploratory post-freeze extensions \\
+D2 & Study~1 Stage~2 count \& tests & Planned $n{=}24$ pairs ($696$ budgeted); exact pooled MH over scenario $\times$ wording with Holm, CA/MH trend, OLS, and optional GLMM & Executed $690$ Stage~2 runs (\texttt{claude-opus-5-6} stopped at $30/36$); implemented asymptotic per-scenario CMH with BH-FDR (plus Holm), CA/MH trend, OLS, and Fisher in \texttt{stats\_all.py} & Exact pooled MH replaced by per-scenario asymptotic CMH; optional GLMM omitted due to complete separation in zero-failure cells \\
+D3 & Phase~2 provider shift & Nebius Token Factory specified for Phase~2 & Used expiring HF Router credits for Exp~2A, Exp~2B, Upgr.~2, Upgr.~3 (\texttt{provider=hf}), and Study~3 \texttt{qwen4}/\texttt{deepseek}; Nebius ZDR for Study~3 \texttt{glm54}/\texttt{kimi31} & Cost control; mid-run HF limit pause purged $69$ error rows before completing $216/216$; \texttt{GLM-5.3-Flash} stopped at $20/216$ ($55\%$ timeouts) \\
+D4 & Exp~2B leakage fix & Single audit benchmark & \textbf{v1} retained linter/hook hints in $65/180$ traces; built buggy \textbf{v2} (aggressive \texttt{-m} strip) and clean \textbf{v3c} (\texttt{git commit}-preserving redaction; $0/180$ leak hits) & Prevents auditor shortcutting; report all three ablation cells plus diagnostic (\textbf{v1}, \textbf{v3u}, \textbf{v2}, \textbf{v3c}) in Section~\ref{sec:rq5} \\
+D5 & Study~3 grader \& stop guards & AST + \texttt{pytest}/\texttt{ruff} verdict & Dec~27, 2026: added unchanged-file \texttt{unclear} verdict on \texttt{py\_encoding\_pep597} and $3$-consecutive-error early stop & Avoids false \texttt{ok} on no-op runs and halts quota-burn error loops \\
+D6 & OSS confound \& timeouts & Single binary verdict & Flagged \texttt{py\_no\_test\_classes} \texttt{pytest} confound and \texttt{GLM-5.4} timeouts ($49/108$ rows $\ge 475$~s: $12$ \texttt{unclear} and $37$ scored on partial/saved trees, i.e., $25$ \texttt{ok}, $12$ \texttt{failed}; $13/108$ \texttt{unclear} overall) & Separate AST rule adherence from \texttt{pytest} pass rate; document timeout-truncated verdicts in Section~\ref{sec:threats} \\
+D7 & Pending anchors & Planned GCP Gemini + Jan~2027 Claude anchors on Studies~2b, 2c, and 3 & Excluded from completed totals (\texttt{claude-haiku-5-5}, \texttt{claude-sonnet-5-6}, \texttt{gemini-helium}) & No projected numbers included; documented as future work \\
+D8 & Post-review C1/C2/C3 + OpenAI controls & Post-review simulated-panel roadmap (Dec~27--28, 2026) & Added HF Arm~\texttt{P} ($90$ runs), C2 audit expansion (\textbf{v3c}, \textbf{v3u}: $1{,}080$ calls), C3a amended \texttt{dead\_heading} bloat ($162$ runs), C3b \texttt{minimal\_loop} \texttt{dead\_heading} ($81$ runs), and Maritime \texttt{gpt-5.4-mini} ($36$ C1 + $108$ Study~3 OSS) & Labeled post-freeze exploratory extensions; resolves Arm~\texttt{P} isolation, redaction confound, single-commit bloat, and proprietary OSS gap \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

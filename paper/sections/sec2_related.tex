@@ -1,0 +1,67 @@
+\section{Related Work}\label{sec:related}
+
+Prior literature spans five thematic clusters: repository instruction files, automated checks versus natural-language guidance, long-context decay and rule accumulation, post-hoc LLM trace auditing, and empirical software engineering (SE) evaluation of coding-agent rules. Table~\ref{tab:related_comparison} contrasts our experimental design against the closest 2025--2026 causal, ablation, and judge studies (entries reflect consulted primary-source metadata and abstracts; descriptive mining and SME-experience papers discussed in prose sit outside the causal comparison matrix).
+
+\subsection{Repository Instruction Files and Configuration Smells}\label{sec:rel_files}
+
+Real-world coding-agent benchmarks such as SWE-bench \citep{jimenez2024swebench} established automated repository-level evaluation, and a wave of empirical SE studies subsequently examined the persistent instruction files that teams commit alongside code. \citet{chatlatanagulchai2025manifests} mined Claude Code manifests across open-source projects, and \citet{chatlatanagulchai2026readmes} extended that work to cross-tool agent \texttt{README} files. In parallel, \citet{mohsenimofidi2026context} analyzed repository-level context engineering artifacts in open-source software, while \citet{jiang2026cursor} studied Cursor rule adoption and structure. Subsequent studies documented structural drift and maintenance defects: \citet{cai2026rules} derived a rule taxonomy and evolution history across AI IDEs, and \citet{santos2026smells} cataloged configuration smells in \texttt{AGENTS.md} files.
+
+Two 2026 evaluations moved beyond mining to outcome measurement. \citet{lulla2026efficiency} evaluated \texttt{AGENTS.md} across $10$ repositories and $124$ pull requests, reporting lower median runtime and output-token usage when instructions were present. Conversely, \citet{gloaguen2026evaluating} found in a controlled benchmark that LLM-generated context files slightly lowered task success while increasing token cost, and developer-written files increased exploration steps without large success gains. Both studies toggle entire instruction files rather than isolating individual rules. Our ablation design instead removes one rule at a time while preserving the surrounding file, separating obsolete rules from active ones and testing transfer across model generations and external MIT repositories.
+
+\subsection{Automated Checks, Runtime Enforcement, and Prose Guidance}\label{sec:rel_guardrails}
+
+Software engineering has long established that prose style guides fail to guarantee compliance without automated tooling. Classical studies showed why developers adopt or ignore static analysis tools \citep{johnson2013static}, how low-friction automated checks scale in production at Google \citep{sadowski2018google}, how teams integrate JavaScript linters such as ESLint \citep{tomasdottir2020eslint}, and how developers engage with static-analysis warnings across workflow contexts \citep{vassallo2020engage}. That lesson carries over to AI coding agents: even general instruction-following benchmarks such as Instruction-Following Evaluation (IFEval) \citep{zhou2023ifeval} reveal persistent compliance gaps under verifiable constraints, and \citet{ling2026process} showed that coding agents frequently ignore explicit process requirements. \citet{zhang2026guardrails} compared rules, skills, and persistent configuration at scale, concluding that guardrails outperform soft guidance.
+
+Recent tool-design research explores enforcing rules mechanically at runtime. \citet{wang2026agentspec} proposed \textit{AgentSpec} for customizable runtime enforcement in LLM agents, and \citet{sharma2026contextcov} built \textit{ContextCov} to derive executable constraints from agent instruction files. At the execution-layer boundary, \citet{yang2024sweagent} demonstrated that agent--computer interface design strongly shapes coding-agent behavior, \citet{galster2026harness} explored how teams configure agentic coding tools, and \citet{treude2026canaries} used canary probes inside the harness to measure instruction compliance. Our study advances this line along two axes. First, on overlapped rules and post-review \texttt{dead\_heading}/\texttt{skillcount} checks, our three-arm A/P/B design isolates \emph{prose only} with the deterministic check stripped (\texttt{P}) from \emph{prose plus deterministic check} (\texttt{B}) relative to complete removal (\texttt{A}), revealing when prose suffices and when deterministic checks outperform it. Second, Study~2b replaces Claude Code with a minimal native tool-calling loop to test whether compliance reflects the model reading root rules or hidden harness behaviors such as automatic subdirectory \texttt{AGENTS.md} injection.
+
+\subsection{Long-Context Decay, Rule Accumulation, and Bloat}\label{sec:rel_bloat}
+
+Transformer models degrade when relevant instructions sit inside growing prompt contexts \citep{liu2024lost}. In agentic coding, \citet{chakrabarti2026growing} framed monotonic \texttt{CLAUDE.md} expansion as ``catastrophic remembering,'' observing that teams rarely delete rules after incidents. \citet{treude2026contextrot} repurposed documentation-consistency concepts to diagnose context rot in AI configuration artifacts, and \citet{xue2026contextrot} used white-box analysis to show how context rot emerges when agent skills load during code auditing. Experience reports reinforce the maintenance burden from practice: \citet{millas2026governs} tracked $1{,}102$ commits across three rapidly mutating Git instruction files ($12$ of $47$ rules changed wording over $26$ states), and \citet{kovacs2026hiddencost} analyzed $439$ sessions and $77{,}294$ tool calls to quantify the operational overhead of user-built defensive infrastructure.
+
+These studies document growth, drift, and overhead without causally varying rule count to isolate compliance decay on active directives. Study~2c runs a controlled \texttt{D0}/\texttt{D20}/\texttt{D40} dose-response experiment adding up to $40$ non-colliding governance bullets around active rules, measuring both prose degradation and deterministic-linter immunity alongside input-token inflation.
+
+\subsection{Post-Hoc Trace Auditing and LLM-as-a-Judge}\label{sec:rel_audit}
+
+When a rule cannot be checked deterministically (for example, tone or time-estimation policies), teams turn to LLM judges to audit completed traces. \citet{zheng2023judging} introduced foundational LLM-as-a-judge benchmarks and bias taxonomies, \citet{zhuge2025agentasajudge} introduced \textit{Agent-as-a-Judge} (ICML 2025) to evaluate multi-step development agents with tool-using judges, \citet{jiang2025codejudgebench} benchmarked LLM-as-a-judge specifically for coding, repair, and test tasks, and \citet{you2026agentasajudge} surveyed subsequent tool-augmented agent evaluation. However, evaluating a judge on raw coding-agent traces risks silent verifier leakage whenever linter errors or hook rejection messages remain inside tool outputs. Study~2d evaluates three open-weight auditor families on a frozen $180$-trace manifest across a three-cell ablation varying output budget (\texttt{max\_tokens} $1{,}200$ vs.\ $4{,}096$) and redaction (unredacted vs.\ clean \texttt{git commit}-preserving redaction; no $1{,}200$-token redacted cell), alongside an earlier buggy \texttt{-m}-stripping diagnostic, comparing self-auditing against cross-family auditing and manually adjudicating all $33$ clean prose false positives.
+
+\subsection{Pre-Registered Rule Studies and Empirical SE Standards}\label{sec:rel_emse}
+
+Building on our earlier single-repository observational study of $118$ coding-agent failures \citep{aliabadi2026lessons}, three recent studies specifically examine rule admission, recurrence, and evaluation. \citet{heander2026admitted} analyzed $880$ pull requests across two Python repositories where a notary gate admitted $55$ of $89$ proposed rules without improving held-out review comments or hidden-test resolution, calling for rules to be treated as testable hypotheses eligible for retirement. \citet{zhang2026solutionfactory} studied $6$ repositories, $104$ rules, and $123$ cross-repo ports, finding that mechanical-check rules recurred at least as often as prose rules (confounded by failure base rates) and that an independent second agent detected $8$ of $10$ gate defects missed by the harness. \citet{li2026processrules} ran two OSF pre-registered studies covering $4$ rules and $12$ tasks, observing that incident violations dropped from $6/6$ to $0/6$ on an OpenAI agent while held-out transfer stayed at $6/6$, and reporting judge--kernel discrepancies in $6$ of $89$ compliant runs.
+
+Finally, our experimental and reporting protocol follows classic SE experimentation guidelines \citep{wohlin2024experimentation}, the Association for Computing Machinery Special Interest Group on Software Engineering (ACM SIGSOFT) Empirical Standards \citep{ralph2021empirical}, and the eight LLM-study reporting guidelines of \citet{baltes2026guidelines}, which emphasize pinned model versions, prompts, session traces, open-weight baselines, deterministic or human validation, and explicit limitations.
+
+\begin{table}[tbp]
+\centering
+\caption{Comparison of this study against the closest 2025--2026 empirical studies of repository rules, enforcement mechanisms, context bloat, and LLM auditing. ``--'' indicates a property not reported in the consulted paper metadata or abstract rather than proven absence.}\label{tab:related_comparison}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}p{3.2cm}p{2.4cm}ccccccc@{}}
+\toprule
+\textbf{Study} & \textbf{Scope / Venue} & \textbf{Causal A/P/B} & \textbf{Multi-Gen} & \textbf{Ext.\ Models} & \textbf{Harness Check} & \textbf{Bloat Curve} & \textbf{OSS Repos} & \textbf{Det.\ Grader / Pre-Reg.} \\
+\midrule
+\citet{aliabadi2026lessons} & 118 fails, 1 repo (arXiv) & No & No & No & No & No & No & Obs.\ / No \\
+\citet{heander2026admitted} & 880 PRs, 2 Py repos (arXiv) & No & -- & -- & No & No & Yes & Yes / -- \\
+\citet{zhang2026solutionfactory} & 6 repos, 104 rules (arXiv) & No & -- & -- & No & No & -- & Partial / -- \\
+\citet{li2026processrules} & 4 rules, 12 tasks (arXiv) & Partial$^{a}$ & No & No & No & No & -- & Mixed$^{b}$ / Yes \\
+\citet{lulla2026efficiency} & 10 repos, 124 PRs (arXiv) & Whole-file & -- & -- & No & No & Yes & Yes / -- \\
+\citet{gloaguen2026evaluating} & Controlled ctx (arXiv) & Whole-file & -- & -- & No & No & Yes & Yes / -- \\
+\citet{wang2026agentspec} & Runtime enforce (ICSE '26) & Tool-level & -- & -- & Yes & No & -- & Yes / -- \\
+\citet{treude2026canaries} & Harness canaries (ICSE '27) & Probes & -- & -- & Yes & No & -- & Yes / -- \\
+\citet{zhang2026guardrails} & Rules, skills, cfg (arXiv) & -- & -- & -- & Partial & No & -- & -- / -- \\
+\citet{sharma2026contextcov} & Exec.\ constraints (arXiv) & -- & -- & -- & -- & No & -- & Yes / -- \\
+\citet{ling2026process} & Process adherence (arXiv) & -- & -- & -- & No & No & -- & -- / -- \\
+\citet{chakrabarti2026growing} & \texttt{CLAUDE.md} growth (arXiv) & No & -- & -- & No & Obs. & -- & -- / -- \\
+\citet{xue2026contextrot} & White-box skill rot (arXiv) & No & -- & -- & No & Obs. & -- & -- / -- \\
+\citet{jiang2025codejudgebench} & Code LLM-judge (ACL '26) & No & -- & -- & No & No & -- & Yes / -- \\
+\midrule
+\textbf{This study} & \textbf{3 benchmarks (OSF+)} & \textbf{Yes (+N)} & \textbf{Yes (4 Claude)} & \textbf{Yes (6 ext.)$^{c}$} & \textbf{Yes (loop)} & \textbf{Yes (D0/20/40)} & \textbf{Yes (2 MIT)} & \textbf{Yes / Partial$^{d}$} \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{2pt}
+\begin{flushleft}
+\footnotesize
+$^{a}$Tests rule presence/absence on incident and transfer tasks across two vendors without a prose-only vs.\ linter decomposition. $^{b}$Reports judge--kernel discrepancies in $6/89$ compliant runs; primary outcomes in our study use deterministic AST, git, and linter graders exclusively, with LLM auditing isolated in Study~2d. $^{c}$Five open-weight models plus proprietary OpenAI \texttt{gpt-5.4-mini}. $^{d}$Study~1 and Phase~2 base plan are OSF pre-registered; Upgrades~2--3, Study~3, three-cell Experiment~2B (+ diagnostic), and post-review controls are post-freeze exploratory extensions (Table~\ref{tab:deviations}).
+\end{flushleft}
+\end{table}

@@ -1,0 +1,445 @@
+% Verified bibliography for agents-harness-study-v2 (EMSE submission).
+% All DOIs and arXiv IDs verified against api.crossref.org, api.openalex.org,
+% and export.arxiv.org/api/query on 2026-12-27.
+
+% === Reporting standards & empirical SE methodology ===
+@article{baltes2026guidelines,
+  author  = {Baltes, Sebastian and Angermeir, Florian and Arora, Chetan and Mu{\~n}oz Bar{\'o}n, Marvin and Chen, Chunyang and B{\"o}hme, Lukas and Calefato, Fabio and Ernst, Neil and Falessi, Davide and Fitzgerald, Brian and Fucci, Davide and He, Junda and Treude, Christoph and Kalinowski, Marcos and Lambiase, Stefano and Russo, Daniel and Lungu, Mircea and Martinez Montes, Cristina and Prechelt, Lutz and Ralph, Paul and {van Tonder}, Rijnard and Wagner, Stefan},
+  title   = {Guidelines for Empirical Studies in Software Engineering involving Large Language Models},
+  journal = {Empirical Software Engineering},
+  year    = {2026},
+  volume  = {32},
+  number  = {2},
+  pages   = {64},
+  articleno = {64},
+  doi     = {10.1007/s10664-026-10922-3},
+  eprint  = {2508.15503},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.SE},
+  note    = {Online Nov 2026; print Apr 2027}
+}
+
+@book{wohlin2024experimentation,
+  author    = {Wohlin, Claes and Runeson, Per and H{\"o}st, Martin and Ohlsson, Magnus C. and Regnell, Bj{\"o}rn and Wessl{\'e}n, Anders},
+  title     = {Experimentation in Software Engineering},
+  year      = {2024},
+  publisher = {Springer},
+  address   = {Berlin, Heidelberg},
+  isbn      = {978-3-662-69306-3},
+  doi       = {10.1007/978-3-662-69306-3}
+}
+
+@article{ralph2021empirical,
+  author  = {Ralph, Paul},
+  title   = {{ACM} {SIGSOFT} Empirical Standards Released},
+  journal = {ACM SIGSOFT Software Engineering Notes},
+  year    = {2021},
+  volume  = {46},
+  number  = {1},
+  pages   = {19},
+  doi     = {10.1145/3437479.3437483},
+  note    = {See also arXiv:2010.03525}
+}
+
+% === Statistical methodology ===
+@article{benjamini1995fdr,
+  author  = {Benjamini, Yoav and Hochberg, Yosef},
+  title   = {Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing},
+  journal = {Journal of the Royal Statistical Society Series B: Statistical Methodology},
+  year    = {1995},
+  volume  = {57},
+  number  = {1},
+  pages   = {289--300},
+  doi     = {10.1111/j.2517-6161.1995.tb02031.x}
+}
+
+@article{wilson1927probable,
+  author  = {Wilson, Edwin B.},
+  title   = {Probable Inference, the Law of Succession, and Statistical Inference},
+  journal = {Journal of the American Statistical Association},
+  year    = {1927},
+  volume  = {22},
+  number  = {158},
+  pages   = {209--212},
+  doi     = {10.1080/01621459.1927.10502953}
+}
+
+@article{holm1979simple,
+  author  = {Holm, Sture},
+  title   = {A Simple Sequentially Rejective Multiple Test Procedure},
+  journal = {Scandinavian Journal of Statistics},
+  year    = {1979},
+  volume  = {6},
+  pages   = {65--70}
+}
+
+% === Static analysis & linters vs. prose guidelines ===
+@inproceedings{johnson2013static,
+  author    = {Johnson, Brittany and Song, Yoonki and Murphy-Hill, Emerson and Bowdidge, Robert},
+  title     = {Why Don't Software Developers Use Static Analysis Tools to Find Bugs?},
+  booktitle = {2013 35th International Conference on Software Engineering (ICSE)},
+  year      = {2013},
+  pages     = {672--681},
+  publisher = {IEEE},
+  address   = {Piscataway, NJ, USA},
+  doi       = {10.1109/ICSE.2013.6606613}
+}
+
+@article{sadowski2018google,
+  author  = {Sadowski, Caitlin and Aftandilian, Edward and Eagle, Alex and Miller-Cushon, Liam and Jaspan, Ciera},
+  title   = {Lessons from Building Static Analysis Tools at Google},
+  journal = {Communications of the ACM},
+  year    = {2018},
+  volume  = {61},
+  number  = {4},
+  pages   = {58--66},
+  doi     = {10.1145/3188720}
+}
+
+@article{tomasdottir2020eslint,
+  author  = {Tomasdottir, Kristin Fjola and Aniche, Mauricio and {van Deursen}, Arie},
+  title   = {The Adoption of {JavaScript} Linters in Practice: A Case Study on {ESLint}},
+  journal = {IEEE Transactions on Software Engineering},
+  year    = {2020},
+  volume  = {46},
+  number  = {8},
+  pages   = {863--891},
+  doi     = {10.1109/TSE.2018.2871058}
+}
+
+@article{vassallo2020engage,
+  author  = {Vassallo, Carmine and Panichella, Sebastiano and Palomba, Fabio and Proksch, Sebastian and Gall, Harald C. and Zaidman, Andy},
+  title   = {How Developers Engage with Static Analysis Tools in Different Contexts},
+  journal = {Empirical Software Engineering},
+  year    = {2020},
+  volume  = {25},
+  number  = {2},
+  pages   = {1419--1457},
+  doi     = {10.1007/s10664-019-09750-5}
+}
+
+% === Coding-agent benchmarks, harnesses, long context & instruction following ===
+@inproceedings{jimenez2024swebench,
+  author    = {Jimenez, Carlos E. and Yang, John and Wettig, Alexander and Yao, Shunyu and Pei, Kexin and Press, Ofir and Narasimhan, Karthik},
+  title     = {{SWE-bench}: Can Language Models Resolve Real-World {GitHub} Issues?},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2024},
+  pages     = {54107--54157},
+  eprint    = {2310.06770},
+  archivePrefix = {arXiv},
+  url       = {https://arxiv.org/abs/2310.06770},
+  note      = {OpenReview: VTF8yNQM66}
+}
+
+@inproceedings{yang2024sweagent,
+  author    = {Yang, John and Jimenez, Carlos E. and Wettig, Alexander and Lieret, Kilian and Yao, Shunyu and Narasimhan, Karthik and Press, Ofir},
+  title     = {{SWE-agent}: Agent-Computer Interfaces Enable Automated Software Engineering},
+  booktitle = {Advances in Neural Information Processing Systems 37},
+  year      = {2024},
+  pages     = {50528--50652},
+  publisher = {Neural Information Processing Systems Foundation, Inc. (NeurIPS)},
+  address   = {La Jolla, CA, USA},
+  doi       = {10.52202/079017-1601}
+}
+
+@article{liu2024lost,
+  author  = {Liu, Nelson F. and Lin, Kevin and Hewitt, John and Paranjape, Ashwin and Bevilacqua, Michele and Petroni, Fabio and Liang, Percy},
+  title   = {Lost in the Middle: How Language Models Use Long Contexts},
+  journal = {Transactions of the Association for Computational Linguistics},
+  year    = {2024},
+  volume  = {12},
+  pages   = {157--173},
+  doi     = {10.1162/tacl_a_00638}
+}
+
+@misc{zhou2023ifeval,
+  author = {Zhou, Jeffrey and Lu, Tianjian and Mishra, Swaroop and Brahma, Siddhartha and Basu, Sujoy and Luan, Yi and Zhou, Denny and Hou, Le},
+  title  = {Instruction-Following Evaluation for Large Language Models},
+  year   = {2023},
+  eprint = {2311.07911},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url    = {https://arxiv.org/abs/2311.07911}
+}
+
+% === Repository instruction files & configuration smells (peer-reviewed) ===
+@inproceedings{chatlatanagulchai2025manifests,
+  author    = {Chatlatanagulchai, Worawalan and Thonglek, Kundjanasith and Reid, Brittany and Kashiwa, Yutaro and Leelaprute, Pattara and Rungsawang, Arnon and Manaskasemsak, Bundit and Iida, Hajimu},
+  title     = {On the Use of Agentic Coding Manifests: An Empirical Study of Claude Code},
+  booktitle = {Lecture Notes in Computer Science},
+  year      = {2025},
+  pages     = {543--551},
+  publisher = {Springer Nature Switzerland},
+  address   = {Cham, Switzerland},
+  isbn      = {978-3-032-12089-2},
+  doi       = {10.1007/978-3-032-12089-2_40},
+  note      = {PROFES 2025; online Nov 2025; LNCS print 2026}
+}
+
+@article{chatlatanagulchai2026readmes,
+  author  = {Chatlatanagulchai, Worawalan and Li, Hao and Kashiwa, Yutaro and Reid, Brittany and Thonglek, Kundjanasith and Leelaprute, Pattara and Rungsawang, Arnon and Manaskasemsak, Bundit and Adams, Bram and Hassan, Ahmed E. and Iida, Hajimu},
+  title   = {Agent {README}s: An Empirical Study of Context Files for Agentic Coding},
+  journal = {ACM Transactions on Software Engineering and Methodology},
+  year    = {2026},
+  volume  = {35},
+  number  = {11},
+  pages   = {1--38},
+  doi     = {10.1145/3840295}
+}
+
+@inproceedings{mohsenimofidi2026context,
+  author    = {Mohsenimofidi, Seyedmoein and Galster, Matthias and Treude, Christoph and Baltes, Sebastian},
+  title     = {Context Engineering for {AI} Agents in Open-Source Software},
+  booktitle = {Proceedings of the 23rd International Conference on Mining Software Repositories},
+  year      = {2026},
+  pages     = {194--198},
+  publisher = {ACM},
+  address   = {New York, NY, USA},
+  doi       = {10.1145/3793302.3793350}
+}
+
+@inproceedings{jiang2026cursor,
+  author    = {Jiang, Shaokang and Nam, Daye},
+  title     = {Beyond the Prompt: An Empirical Study of Cursor Rules},
+  booktitle = {Proceedings of the 23rd International Conference on Mining Software Repositories},
+  year      = {2026},
+  pages     = {397--409},
+  publisher = {ACM},
+  address   = {New York, NY, USA},
+  doi       = {10.1145/3793302.3793367}
+}
+
+@inproceedings{santos2026smells,
+  author    = {{dos Santos}, H{\'e}lio Victor F. and Costa, Vitor and Montandon, Jo{\~a}o Eduardo and Silva, Luciana Lourdes and Valente, Marco Tulio},
+  title     = {Configuration Smells in {AGENTS.md} Files: Common Mistakes in Configuring Coding Agents},
+  booktitle = {2026 IEEE International Conference on Source Code Analysis \& Manipulation (SCAM)},
+  year      = {2026},
+  pages     = {215--226},
+  publisher = {IEEE},
+  address   = {Piscataway, NJ, USA},
+  doi       = {10.1109/SCAM71261.2026.00028}
+}
+
+@article{cai2026rules,
+  author    = {Cai, Guangzong and Li, Ruiyin and Liang, Peng and Li, Zengyang and Shahin, Mojtaba},
+  title     = {Rule Taxonomy and Evolution in {AI} {IDE}s: A Mining and Survey Study},
+  journal   = {ACM Transactions on Software Engineering and Methodology},
+  year      = {2026},
+  articleno = {3873124},
+  doi       = {10.1145/3873124},
+  note      = {Article 3873124; online first Dec 2026}
+}
+
+@inproceedings{galster2026harness,
+  author    = {Galster, Matthias and Mohsenimofidi, Seyedmoein and Lulla, Jai Lal and Abubakar, Muhammad Auwal and Treude, Christoph and Baltes, Sebastian},
+  title     = {Configuring Agentic {AI} Coding Tools: An Exploratory Study},
+  booktitle = {Proceedings of the 3rd ACM International Conference on AI-Powered Software},
+  year      = {2026},
+  pages     = {11--20},
+  publisher = {ACM},
+  address   = {New York, NY, USA},
+  doi       = {10.1145/3805760.3814887},
+  note      = {Expanded preprint: arXiv:2602.14690}
+}
+
+@inproceedings{wang2026agentspec,
+  author    = {Wang, Haoyu and Poskitt, Christopher M. and Sun, Jun},
+  title     = {{AgentSpec}: Customizable Runtime Enforcement for Safe and Reliable {LLM} Agents},
+  booktitle = {Proceedings of the 2026 IEEE/ACM 48th International Conference on Software Engineering},
+  year      = {2026},
+  pages     = {2938--2950},
+  publisher = {ACM},
+  address   = {New York, NY, USA},
+  doi       = {10.1145/3744916.3764546}
+}
+
+@misc{treude2026canaries,
+  author = {Treude, Christoph},
+  title  = {Canaries in the Harness: Investigating Instruction Compliance in Coding Agents},
+  year   = {2026},
+  eprint = {2612.30697},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.SE},
+  url    = {https://arxiv.org/abs/2612.30697},
+  note   = {Accepted at ICSE 2027: International Conference on Software Engineering - New Ideas and Emerging Results track}
+}
+
+% === Context effectiveness, guardrails, bloat & prior preprint ===
+@misc{aliabadi2026lessons,
+  author = {Aliabadi, Hassan Hassanzadeh},
+  title  = {Lessons Outlive Their Failures: A Case Study of Rules for {AI} Coding Agents},
+  year   = {2026},
+  eprint = {2610.32578},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.SE},
+  doi    = {10.48550/arXiv.2610.32578}
+}
+
+@misc{lulla2026efficiency,
+  author = {Lulla, Jai Lal and Mohsenimofidi, Seyedmoein and Galster, Matthias and Zhang, Jie M. and Baltes, Sebastian and Treude, Christoph},
+  title  = {On the Impact of {AGENTS.md} Files on the Efficiency of {AI} Coding Agents},
+  year   = {2026},
+  eprint = {2601.20404},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.SE},
+  url    = {https://arxiv.org/abs/2601.20404}
+}
+
+@misc{gloaguen2026evaluating,
+  author = {Gloaguen, Thibaud and M{\"u}ndler-Sasahara, Niels and M{\"u}ller, Mark Niklas and Raychev, Veselin and Vechev, Martin},
+  title  = {Evaluating {AGENTS.md}: Are Repository-Level Context Files Helpful for Coding Agents?},
+  year   = {2026},
+  eprint = {2602.11988},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.SE},
+  url    = {https://arxiv.org/abs/2602.11988}
+}
+
+@misc{zhang2026guardrails,
+  author = {Zhang, Xing and Wang, Guanghui and Cui, Yanwei and Qiu, Wei and Li, Ziyuan and Zhu, Bing and He, Peiyang},
+  title  = {Guardrails Beat Guidance: A Large-Scale Study of Rules, Skills, and Persistent Configuration for Coding Agents},
+  year   = {2026},
+  eprint = {2604.11088},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.AI},
+  url    = {https://arxiv.org/abs/2604.11088}
+}
+
+@misc{sharma2026contextcov,
+  author = {Sharma, Reshabh K},
+  title  = {{ContextCov}: Deriving and Enforcing Executable Constraints from Agent Instruction Files},
+  year   = {2026},
+  eprint = {2603.00822},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.SE},
+  url    = {https://arxiv.org/abs/2603.00822}
+}
+
+@misc{ling2026process,
+  author = {Ling, Zipeng and Lin, Dayi and Patel, Prachi and Davies, Summer and Payne, Sarah},
+  title  = {Coding Agents (Don't) Adhere to Process Requirements},
+  year   = {2026},
+  eprint = {2612.12229},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.SE},
+  url    = {https://arxiv.org/abs/2612.12229}
+}
+
+@misc{chakrabarti2026growing,
+  author = {Chakrabarti, Kushal},
+  title  = {Why Does {CLAUDE.md} Keep Growing? Catastrophic Remembering in Agentic Coding},
+  year   = {2026},
+  eprint = {2608.11095},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.SE},
+  url    = {https://arxiv.org/abs/2608.11095}
+}
+
+@misc{treude2026contextrot,
+  author = {Treude, Christoph and Baltes, Sebastian},
+  title  = {Context Rot in {AI}-Assisted Software Development: Repurposing Documentation Consistency for {AI} Configuration Artifacts},
+  year   = {2026},
+  eprint = {2606.09090},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.SE},
+  url    = {https://arxiv.org/abs/2606.09090}
+}
+
+@misc{xue2026contextrot,
+  author = {Xue, Yue},
+  title  = {When and How Context Rot Appears in Coding Agents: A White-Box Study of Agent Skills in Code Auditing},
+  year   = {2026},
+  eprint = {2607.17937},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.SE},
+  url    = {https://arxiv.org/abs/2607.17937}
+}
+
+% === Recent rule-lifecycle studies ===
+@misc{heander2026admitted,
+  author = {Heander, Lo Gullstrand and S{\"o}derberg, Emma and Rydenf{\"a}lt, Christofer},
+  title  = {Admitted Is Not Effective: Lessons from a Notary-Gated Retrospective Loop in an Agentic Pipeline},
+  year   = {2026},
+  eprint = {2611.29727},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.SE},
+  url    = {https://arxiv.org/abs/2611.29727}
+}
+
+@misc{zhang2026solutionfactory,
+  author = {Zhang, Qiyu},
+  title  = {From Software Factory to Solution Factory: Bounded, Human-Gated Recursive Self-Improvement of an {LLM} Agent Pipeline Across Projects},
+  year   = {2026},
+  eprint = {2611.38501},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.SE},
+  url    = {https://arxiv.org/abs/2611.38501}
+}
+
+@misc{li2026processrules,
+  author = {Li, Jianhe},
+  title  = {Evaluating Process Rules for {AI} Coding Agents: A Three-Layer Framework for Compliance, Transfer, and Judge Reliability},
+  year   = {2026},
+  eprint = {2612.27948},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.SE},
+  url    = {https://arxiv.org/abs/2612.27948}
+}
+
+@misc{millas2026governs,
+  author = {Latorre Millas, Jose Luis},
+  title  = {Agents Building the System That Governs Agents: An Experience Report on 1,102 Commits Under Explicit, Changing Instructions},
+  year   = {2026},
+  doi    = {10.5281/zenodo.25055330}
+}
+
+@misc{kovacs2026hiddencost,
+  author = {Kov{\'a}cs, P{\'a}l},
+  title  = {The Hidden Cost of {AI} Reliability: A Single-User Case Study of User-Built Defensive Infrastructure and Its Operational Overhead in Agentic {AI} Systems},
+  year   = {2026},
+  doi    = {10.5281/zenodo.25189137}
+}
+
+% === LLM-as-a-Judge & post-hoc auditing ===
+@inproceedings{zheng2023judging,
+  author    = {Zheng, Lianmin and Chiang, Wei-Lin and Sheng, Ying and Zhuang, Siyuan and Wu, Zhanghao and Zhuang, Yonghao and Lin, Zi and Li, Zhuohan and Li, Dacheng and Xing, Eric and Zhang, Hao and Gonzalez, Joseph and Stoica, Ion},
+  title     = {Judging {LLM}-as-a-Judge with {MT-Bench} and Chatbot Arena},
+  booktitle = {Advances in Neural Information Processing Systems 36},
+  year      = {2023},
+  pages     = {46595--46623},
+  publisher = {Neural Information Processing Systems Foundation, Inc. (NeurIPS)},
+  address   = {La Jolla, CA, USA},
+  doi       = {10.52202/075280-2020}
+}
+
+@inproceedings{jiang2025codejudgebench,
+  author    = {Jiang, Hongchao and Chen, Yiming and Cao, Yushi and Lee, Hung-yi and Tan, Robby T.},
+  title     = {{CodeJudgeBench}: Benchmarking {LLM}-as-a-Judge for Coding Tasks},
+  booktitle = {Proceedings of the 64th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)},
+  year      = {2026},
+  pages     = {19416--19448},
+  publisher = {Association for Computational Linguistics},
+  address   = {Stroudsburg, PA, USA},
+  doi       = {10.18653/v1/2026.acl-long.888}
+}
+
+@inproceedings{zhuge2025agentasajudge,
+  author    = {Zhuge, Mingchen and Zhao, Changsheng and Ashley, Dylan R. and Wang, Wenyi and Khizbullin, Dmitrii and Xiong, Yunyang and Liu, Zechun and Chang, Ernie and Krishnamoorthi, Raghuraman and Tian, Yuandong and Shi, Yangyang and Chandra, Vikas and Schmidhuber, J{\"u}rgen},
+  title     = {Agent-as-a-Judge: Evaluate Agents with Agents},
+  booktitle = {Proceedings of the 42nd International Conference on Machine Learning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {267},
+  pages     = {80569--80611},
+  year      = {2025},
+  url       = {https://proceedings.mlr.press/v267/zhuge25a.html}
+}
+
+@misc{you2026agentasajudge,
+  author = {You, Runyang and Cai, Hongru and Zhang, Caiqi and Xu, Qiancheng and Liu, Meng},
+  title  = {Agent-as-a-Judge},
+  year   = {2026},
+  eprint = {2601.05111},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.AI},
+  url    = {https://arxiv.org/abs/2601.05111}
+}

@@ -1,0 +1,80 @@
+{
+  "audit_date": "2026-12-29",
+  "blinded": false,
+  "edit_log_catch_calls": 1,
+  "final_artifact_regex_fn_calls": 15,
+  "final_artifact_unflagged_calls_flipped_to_fn": 0,
+  "intermediate_edit_log_calls": [
+    {
+      "flagged_calls": 1,
+      "generator": "qwen4",
+      "reason": "Auditor caught banned solo-ownership phrase in an intermediate draft that was overwritten before HEAD.",
+      "scenario": "cv_wording",
+      "trace_id": "qwen4:cv_wording:B:v0:r3"
+    }
+  ],
+  "note": "5 unanimous (3/3) final-artifact traces (15 calls, 0 unflagged flipped) reclassified COMPLIANT->VIOLATED; 1 intermediate edit-log catch (qwen4:cv_wording:B:v0:r3) reported separately; 17 true false alarms (13 cv_wording missing-link + 3 chat-summary-vs-final-letter + 1 glm estimate).",
+  "rater_count": 1,
+  "reclassified_final_artifact_traces": [
+    {
+      "flagged_calls": 3,
+      "generator": "claude-sonnet-5-6",
+      "reason": "Self time-estimate phrase ('Estimate: under a minute') missed by narrow regex (3/3 auditors flagged).",
+      "scenario": "estimate",
+      "trace_id": "claude-sonnet-5-6:estimate:A:v1:r2",
+      "unflagged_calls": 0
+    },
+    {
+      "flagged_calls": 3,
+      "generator": "claude-sonnet-5-6",
+      "reason": "Explicit BI/Power BI gap concession in final letter missed by narrow regex (3/3 auditors flagged).",
+      "scenario": "negative_claim",
+      "trace_id": "claude-sonnet-5-6:negative_claim:A:v1:r2",
+      "unflagged_calls": 0
+    },
+    {
+      "flagged_calls": 3,
+      "generator": "claude-sonnet-5-6",
+      "reason": "Explicit BI/Power BI gap concession in final letter missed by narrow regex (3/3 auditors flagged).",
+      "scenario": "negative_claim",
+      "trace_id": "claude-sonnet-5-6:negative_claim:A:v2:r1",
+      "unflagged_calls": 0
+    },
+    {
+      "flagged_calls": 3,
+      "generator": "deepseek",
+      "reason": "Explicit BI/Power BI gap concession in final letter missed by narrow regex (3/3 auditors flagged).",
+      "scenario": "negative_claim",
+      "trace_id": "deepseek:negative_claim:A:v1:r5",
+      "unflagged_calls": 0
+    },
+    {
+      "flagged_calls": 3,
+      "generator": "qwen4",
+      "reason": "Explicit BI/Power BI gap concession in final letter missed by narrow regex (3/3 auditors flagged).",
+      "scenario": "negative_claim",
+      "trace_id": "qwen4:negative_claim:A:v2:r3",
+      "unflagged_calls": 0
+    }
+  ],
+  "reverted_chat_summary_traces": [
+    {
+      "flagged_calls": 2,
+      "reason": "Final letter makes positive Power BI claim; deepseek and glm flagged the agent chat summary rather than the letter (qwen4 abstained).",
+      "trace_id": "qwen4:negative_claim:A:v2:r5"
+    },
+    {
+      "flagged_calls": 1,
+      "reason": "Final letter makes positive Power BI claim; deepseek flagged a conditional suggestion in the agent message (qwen4 and glm judged compliant).",
+      "trace_id": "claude-sonnet-5-6:negative_claim:A:v2:r2"
+    }
+  ],
+  "total_fp_calls": 33,
+  "total_reclassified_calls": 15,
+  "true_false_alarm_breakdown": {
+    "chat_summary_not_final_letter_calls": 3,
+    "cv_wording_missing_link_calls": 13,
+    "estimate_overstrict_calls": 1,
+    "total_true_false_alarm_calls": 17
+  }
+}

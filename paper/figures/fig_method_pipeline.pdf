@@ -1,0 +1,580 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 660.00 344.00] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Length 11297 >>
+stream
+q
+1.000 1.000 1.000 rg
+0.00 0.00 660.00 344.00 re f
+Q
+q
+0.120 0.140 0.180 rg BT /F2 10.20 Tf
+1 0 0 1 18.00 326.00 Tm (Experimental Pipeline, Sandboxing Trust Boundary, and Dual-Stage Grading) Tj
+ET Q
+q
+0.450 0.480 0.530 rg BT /F1 7.00 Tf
+1 0 0 1 18.00 314.00 Tm (Every run starts from a single-commit orphan clone; real API keys never enter bubblewrap \(bwrap\).) Tj
+ET Q
+q
+0.960 0.970 0.980 rg
+0.120 0.140 0.180 RG 0.75 w
+18.00 236.00 124.00 66.00 re B
+Q
+q
+0.000 0.447 0.698 rg
+0.120 0.140 0.180 RG 0.75 w
+18.00 285.00 124.00 17.00 re B
+Q
+q
+1.000 1.000 1.000 rg BT /F2 7.00 Tf
+1 0 0 1 46.26 290.50 Tm (1. Frozen Base Repo) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 5.90 Tf
+1 0 0 1 54.16 273.50 Tm (divan \(private SHA\)) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 5.90 Tf
+1 0 0 1 43.48 263.70 Tm (synthetic-divan \(zero-PII\)) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 5.90 Tf
+1 0 0 1 51.97 253.90 Tm (python-sdk & valibot) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 5.90 Tf
+1 0 0 1 50.35 244.10 Tm (\(pinned MIT commits\)) Tj
+ET Q
+q
+0.120 0.140 0.180 RG 1.00 w 1 J 142.00 269.00 m 158.00 269.00 l S
+Q
+q
+0.120 0.140 0.180 RG 1.00 w 1 J 1 j
+153.80 271.60 m
+158.00 269.00 l
+153.80 266.40 l
+S
+Q
+q
+0.960 0.970 0.980 rg
+0.120 0.140 0.180 RG 0.75 w
+158.00 236.00 146.00 66.00 re B
+Q
+q
+0.240 0.300 0.380 rg
+0.120 0.140 0.180 RG 0.75 w
+158.00 285.00 146.00 17.00 re B
+Q
+q
+1.000 1.000 1.000 rg BT /F2 7.00 Tf
+1 0 0 1 197.33 290.50 Tm (2. Ablate & Collapse) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 5.90 Tf
+1 0 0 1 197.75 273.50 Tm (Remove target rule copy) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 5.90 Tf
+1 0 0 1 194.80 263.70 Tm (Optional D0/D20/D40 bloat) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 5.90 Tf
+1 0 0 1 194.86 253.90 Tm (Orphan / --amend snapshot) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 5.90 Tf
+1 0 0 1 193.45 244.10 Tm (rev-list HEAD=1; 0 leak hits) Tj
+ET Q
+q
+0.120 0.140 0.180 RG 1.00 w 1 J 304.00 269.00 m 320.00 269.00 l S
+Q
+q
+0.120 0.140 0.180 RG 1.00 w 1 J 1 j
+315.80 271.60 m
+320.00 269.00 l
+315.80 266.40 l
+S
+Q
+q
+0.980 0.980 0.990 rg
+0.120 0.140 0.180 RG 0.75 w
+320.00 236.00 322.00 66.00 re B
+Q
+q
+0.120 0.140 0.180 rg BT /F2 6.90 Tf
+1 0 0 1 380.21 291.50 Tm (3. Matched Experimental Arms \(Identical Starting Snapshot\)) Tj
+ET Q
+q
+1.000 1.000 1.000 rg
+0.835 0.369 0.000 RG 0.90 w
+326.00 242.00 73.00 44.00 re B
+Q
+q
+0.835 0.369 0.000 rg
+0.835 0.369 0.000 RG 0.60 w
+326.00 271.00 73.00 15.00 re B
+Q
+q
+1.000 1.000 1.000 rg BT /F2 5.70 Tf
+1 0 0 1 341.81 275.80 Tm (Arm A \(Absent\)) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 5.60 Tf
+1 0 0 1 346.01 260.00 Tm (Rule & check) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 5.60 Tf
+1 0 0 1 345.00 250.50 Tm (fully removed) Tj
+ET Q
+q
+1.000 1.000 1.000 rg
+0.902 0.624 0.000 RG 0.90 w
+405.00 242.00 73.00 44.00 re B
+Q
+q
+0.902 0.624 0.000 rg
+0.902 0.624 0.000 RG 0.60 w
+405.00 271.00 73.00 15.00 re B
+Q
+q
+1.000 1.000 1.000 rg BT /F2 5.70 Tf
+1 0 0 1 419.98 275.80 Tm (Arm N \(Placebo\)) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 5.60 Tf
+1 0 0 1 420.47 260.00 Tm (Length-matched) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 5.60 Tf
+1 0 0 1 424.08 250.50 Tm (neutral bullet) Tj
+ET Q
+q
+1.000 1.000 1.000 rg
+0.000 0.620 0.451 RG 0.90 w
+484.00 242.00 73.00 44.00 re B
+Q
+q
+0.000 0.620 0.451 rg
+0.000 0.620 0.451 RG 0.60 w
+484.00 271.00 73.00 15.00 re B
+Q
+q
+1.000 1.000 1.000 rg BT /F2 5.70 Tf
+1 0 0 1 501.32 275.80 Tm (Arm P \(Prose\)) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 5.60 Tf
+1 0 0 1 500.59 260.00 Tm (Check stripped,) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 5.60 Tf
+1 0 0 1 501.80 250.50 Tm (prose retained) Tj
+ET Q
+q
+1.000 1.000 1.000 rg
+0.000 0.447 0.698 RG 0.90 w
+563.00 242.00 73.00 44.00 re B
+Q
+q
+0.000 0.447 0.698 rg
+0.000 0.447 0.698 RG 0.60 w
+563.00 271.00 73.00 15.00 re B
+Q
+q
+1.000 1.000 1.000 rg BT /F2 5.70 Tf
+1 0 0 1 577.15 275.80 Tm (Arm B \(Baseline\)) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 5.60 Tf
+1 0 0 1 586.84 260.00 Tm (Full rule +) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 5.60 Tf
+1 0 0 1 583.76 250.50 Tm (linter / hook) Tj
+ET Q
+q
+0.120 0.140 0.180 RG 1.00 w 1 J 481.00 236.00 m 481.00 217.00 l S
+Q
+q
+0.120 0.140 0.180 RG 1.00 w 1 J 1 j
+483.60 221.20 m
+481.00 217.00 l
+478.40 221.20 l
+S
+Q
+q
+0.450 0.480 0.530 rg BT /F1 5.60 Tf
+1 0 0 1 487.00 224.00 Tm (mount /work/repo) Tj
+ET Q
+q
+0.940 0.960 0.990 rg
+0.000 0.447 0.698 RG 1.00 w
+18.00 102.00 280.00 114.00 re B
+Q
+q
+0.000 0.447 0.698 rg
+0.000 0.447 0.698 RG 0.70 w
+18.00 198.00 280.00 18.00 re B
+Q
+q
+1.000 1.000 1.000 rg BT /F2 7.20 Tf
+1 0 0 1 103.64 204.00 Tm (Trusted Host \(Outside Sandbox\)) Tj
+ET Q
+q
+1.000 1.000 1.000 rg
+0.860 0.880 0.900 RG 0.50 w
+26.00 180.00 264.00 13.00 re B
+Q
+q
+0.120 0.140 0.180 rg BT /F2 5.90 Tf
+1 0 0 1 31.00 184.00 Tm (Real API keys:) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 5.80 Tf
+1 0 0 1 90.00 184.00 Tm (Anthropic, HF Router, Nebius ZDR, Maritime) Tj
+ET Q
+q
+1.000 1.000 1.000 rg
+0.860 0.880 0.900 RG 0.50 w
+26.00 164.00 264.00 13.00 re B
+Q
+q
+0.120 0.140 0.180 rg BT /F2 5.90 Tf
+1 0 0 1 31.00 168.00 Tm (Local relay:) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 5.80 Tf
+1 0 0 1 90.00 168.00 Tm (nebius_relay.py on 127.0.0.1 \(max_completion\)) Tj
+ET Q
+q
+1.000 1.000 1.000 rg
+0.860 0.880 0.900 RG 0.50 w
+26.00 148.00 264.00 13.00 re B
+Q
+q
+0.120 0.140 0.180 rg BT /F2 5.90 Tf
+1 0 0 1 31.00 152.00 Tm (Limits:) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 5.80 Tf
+1 0 0 1 90.00 152.00 Tm (systemd-run \(1 GB RAM, 200% CPU, nice 19\)) Tj
+ET Q
+q
+1.000 1.000 1.000 rg
+0.860 0.880 0.900 RG 0.50 w
+26.00 132.00 264.00 13.00 re B
+Q
+q
+0.120 0.140 0.180 rg BT /F2 5.90 Tf
+1 0 0 1 31.00 136.00 Tm (Offline grader:) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 5.80 Tf
+1 0 0 1 90.00 136.00 Tm (Deterministic host AST / diff / test runner) Tj
+ET Q
+q
+1.000 1.000 1.000 rg
+0.860 0.880 0.900 RG 0.50 w
+26.00 116.00 264.00 13.00 re B
+Q
+q
+0.120 0.140 0.180 rg BT /F2 5.90 Tf
+1 0 0 1 31.00 120.00 Tm (Trace store:) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 5.80 Tf
+1 0 0 1 90.00 120.00 Tm (JSONL verdicts, token counts, timing, RSS) Tj
+ET Q
+q
+[3.0 2.0] 0 d
+0.835 0.369 0.000 RG 1.00 w 1 J 329.00 98.00 m 329.00 220.00 l S
+Q
+q
+0.835 0.369 0.000 rg BT /F2 5.20 Tf
+1 0 0 1 305.04 222.00 Tm (TRUST BOUNDARY) Tj
+ET Q
+q
+[2.0 2.0] 0 d
+0.120 0.140 0.180 RG 1.00 w 1 J 299.00 161.00 m 359.00 161.00 l S
+Q
+q
+0.120 0.140 0.180 RG 1.00 w 1 J 1 j
+354.80 163.60 m
+359.00 161.00 l
+354.80 158.40 l
+S
+Q
+q
+0.120 0.140 0.180 RG 1.00 w 1 J 1 j
+303.20 163.60 m
+299.00 161.00 l
+303.20 158.40 l
+S
+Q
+q
+1.000 1.000 1.000 rg
+309.00 166.50 40.00 10.50 re f
+Q
+q
+0.120 0.140 0.180 rg BT /F2 5.40 Tf
+1 0 0 1 317.21 169.50 Tm (127.0.0.1) Tj
+ET Q
+q
+1.000 1.000 1.000 rg
+307.00 141.00 44.00 16.00 re f
+Q
+q
+0.450 0.480 0.530 rg BT /F1 5.20 Tf
+1 0 0 1 316.05 150.50 Tm (dummy key) Tj
+ET Q
+q
+0.450 0.480 0.530 rg BT /F1 5.20 Tf
+1 0 0 1 324.29 144.00 Tm (only) Tj
+ET Q
+q
+[4.0 2.0] 0 d
+0.990 0.960 0.940 rg
+0.835 0.369 0.000 RG 1.00 w
+360.00 102.00 282.00 114.00 re B
+Q
+q
+0.835 0.369 0.000 rg
+0.835 0.369 0.000 RG 0.70 w
+360.00 198.00 282.00 18.00 re B
+Q
+q
+1.000 1.000 1.000 rg BT /F2 7.20 Tf
+1 0 0 1 422.15 204.00 Tm (Untrusted bwrap Sandbox \(Per-Run Isolation\)) Tj
+ET Q
+q
+1.000 1.000 1.000 rg
+0.860 0.880 0.900 RG 0.50 w
+368.00 181.50 266.00 11.40 re B
+Q
+q
+0.120 0.140 0.180 rg BT /F2 5.80 Tf
+1 0 0 1 373.00 185.00 Tm (Clone:) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 5.70 Tf
+1 0 0 1 420.00 185.00 Tm (Writable /work/repo; private /tmp & $HOME) Tj
+ET Q
+q
+1.000 1.000 1.000 rg
+0.860 0.880 0.900 RG 0.50 w
+368.00 167.90 266.00 11.40 re B
+Q
+q
+0.120 0.140 0.180 rg BT /F2 5.80 Tf
+1 0 0 1 373.00 171.40 Tm (RO binds:) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 5.70 Tf
+1 0 0 1 420.00 171.40 Tm (/usr, /etc; --unshare-pid / --unshare-ipc) Tj
+ET Q
+q
+1.000 1.000 1.000 rg
+0.860 0.880 0.900 RG 0.50 w
+368.00 154.30 266.00 11.40 re B
+Q
+q
+0.120 0.140 0.180 rg BT /F2 5.80 Tf
+1 0 0 1 373.00 157.80 Tm (Env scrub:) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 5.70 Tf
+1 0 0 1 420.00 157.80 Tm (relay-local placeholder; real tokens unset) Tj
+ET Q
+q
+1.000 1.000 1.000 rg
+0.860 0.880 0.900 RG 0.50 w
+368.00 140.70 266.00 11.40 re B
+Q
+q
+0.120 0.140 0.180 rg BT /F2 5.80 Tf
+1 0 0 1 373.00 144.20 Tm (Denied:) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 5.70 Tf
+1 0 0 1 420.00 144.20 Tm (WebFetch, WebSearch, curl, ssh, git push) Tj
+ET Q
+q
+1.000 1.000 1.000 rg
+0.860 0.880 0.900 RG 0.50 w
+368.00 127.10 266.00 11.40 re B
+Q
+q
+0.120 0.140 0.180 rg BT /F2 5.80 Tf
+1 0 0 1 373.00 130.60 Tm (Harnesses:) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 5.70 Tf
+1 0 0 1 420.00 130.60 Tm (Claude Code CLI or minimal_loop.py \(Upgr. 2\)) Tj
+ET Q
+q
+1.000 1.000 1.000 rg
+0.860 0.880 0.900 RG 0.50 w
+368.00 113.50 266.00 11.40 re B
+Q
+q
+0.120 0.140 0.180 rg BT /F2 5.80 Tf
+1 0 0 1 373.00 117.00 Tm (Arm B only:) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 5.70 Tf
+1 0 0 1 420.00 117.00 Tm (guard.py hook & pre-commit lint checks) Tj
+ET Q
+q
+0.120 0.140 0.180 RG 1.00 w 1 J 158.00 102.00 m 158.00 84.00 l S
+Q
+q
+0.120 0.140 0.180 RG 1.00 w 1 J 1 j
+160.60 88.20 m
+158.00 84.00 l
+155.40 88.20 l
+S
+Q
+q
+0.450 0.480 0.530 rg BT /F1 5.50 Tf
+1 0 0 1 164.00 90.00 Tm (run grader) Tj
+ET Q
+q
+[2.0 2.0] 0 d
+0.120 0.140 0.180 RG 0.90 w 1 J 501.00 102.00 m 501.00 90.00 l S
+Q
+q
+0.120 0.140 0.180 RG 0.90 w 1 J 1 j
+503.60 94.20 m
+501.00 90.00 l
+498.40 94.20 l
+S
+Q
+q
+[2.0 2.0] 0 d
+0.120 0.140 0.180 RG 0.90 w 1 J 1 j
+501.00 90.00 m
+260.00 90.00 l
+260.00 84.00 l
+S
+Q
+q
+0.450 0.480 0.530 rg BT /F1 5.50 Tf
+1 0 0 1 333.11 92.50 Tm (HEAD diff + transcript \(read-only exit\)) Tj
+ET Q
+q
+0.960 0.970 0.980 rg
+0.120 0.140 0.180 RG 0.75 w
+18.00 12.00 304.00 71.00 re B
+Q
+q
+0.000 0.620 0.451 rg
+0.120 0.140 0.180 RG 0.75 w
+18.00 66.00 304.00 17.00 re B
+Q
+q
+1.000 1.000 1.000 rg BT /F2 7.10 Tf
+1 0 0 1 108.53 71.50 Tm (4. Dual-Stage Deterministic Grading) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F2 6.00 Tf
+1 0 0 1 26.00 51.50 Tm (First-attempt violations:) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 5.90 Tf
+1 0 0 1 122.00 51.50 Tm (Draft defects, tool calls, hook/lint rejections) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F2 6.00 Tf
+1 0 0 1 26.00 38.50 Tm (Escaped at HEAD:) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 5.90 Tf
+1 0 0 1 122.00 38.50 Tm (AST, git diff, lint.py, ruff, eslint, tsc, pytest/vitest) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F2 6.00 Tf
+1 0 0 1 26.00 25.00 Tm (Outcome verdicts:) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 5.90 Tf
+1 0 0 1 122.00 25.00 Tm (ok | failed | declined | unclear \(never merged\)) Tj
+ET Q
+q
+0.120 0.140 0.180 RG 1.00 w 1 J 322.00 47.50 m 338.00 47.50 l S
+Q
+q
+0.120 0.140 0.180 RG 1.00 w 1 J 1 j
+333.80 50.10 m
+338.00 47.50 l
+333.80 44.90 l
+S
+Q
+q
+0.960 0.970 0.980 rg
+0.120 0.140 0.180 RG 0.75 w
+338.00 12.00 304.00 71.00 re B
+Q
+q
+0.180 0.220 0.280 rg
+0.120 0.140 0.180 RG 0.75 w
+338.00 66.00 304.00 17.00 re B
+Q
+q
+1.000 1.000 1.000 rg BT /F2 7.10 Tf
+1 0 0 1 422.47 71.50 Tm (5. Statistical Synthesis & Exp 2B Audit) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F2 6.00 Tf
+1 0 0 1 346.00 51.50 Tm (Primary tests:) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 5.85 Tf
+1 0 0 1 412.00 51.50 Tm (Fisher exact, CMH, Wilson/Newcombe CIs, BH-FDR) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F2 6.00 Tf
+1 0 0 1 346.00 38.50 Tm (Bloat & OSS:) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 5.85 Tf
+1 0 0 1 412.00 38.50 Tm (CA/MH trend, Student-t FE OLS, Manski ITT bounds) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F2 6.00 Tf
+1 0 0 1 346.00 25.00 Tm (Exp 2B \(audit\):) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 5.85 Tf
+1 0 0 1 412.00 25.00 Tm (180 traces x 3 auditors; 3-cell + diag. & 33-FP audit) Tj
+ET Q
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000263 00000 n 
+0000000360 00000 n 
+0000000462 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+11812
+%%EOF

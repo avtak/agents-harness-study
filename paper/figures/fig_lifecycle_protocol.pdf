@@ -1,0 +1,366 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 660.00 232.00] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Length 6934 >>
+stream
+q
+1.000 1.000 1.000 rg
+0.00 0.00 660.00 232.00 re f
+Q
+q
+0.120 0.140 0.180 rg BT /F2 10.40 Tf
+1 0 0 1 18.00 214.00 Tm (Four-Step Practitioner Lifecycle Protocol for Repository Rules) Tj
+ET Q
+q
+0.450 0.480 0.530 rg BT /F1 7.00 Tf
+1 0 0 1 18.00 202.00 Tm (Decision flow turning incident lessons into testable, enforced, versioned engineering artifacts.) Tj
+ET Q
+q
+0.960 0.970 0.980 rg
+0.000 0.447 0.698 RG 0.90 w
+18.00 110.00 138.00 82.00 re B
+Q
+q
+0.000 0.447 0.698 rg
+0.000 0.447 0.698 RG 0.70 w
+18.00 173.00 138.00 19.00 re B
+Q
+q
+1.000 1.000 1.000 rg BT /F2 7.10 Tf
+1 0 0 1 49.82 179.40 Tm (1. Admit with Fixture) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 6.00 Tf
+1 0 0 1 60.93 160.00 Tm (1 minimal prompt +) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 6.00 Tf
+1 0 0 1 65.55 148.60 Tm (2 paraphrases +) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 6.00 Tf
+1 0 0 1 59.43 137.20 Tm (task-local assertion) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 6.00 Tf
+1 0 0 1 52.20 125.80 Tm (\(resolves grader paradox\)) Tj
+ET Q
+q
+0.120 0.140 0.180 RG 1.05 w 1 J 156.00 151.00 m 180.00 151.00 l S
+Q
+q
+0.120 0.140 0.180 RG 1.05 w 1 J 1 j
+175.80 153.60 m
+180.00 151.00 l
+175.80 148.40 l
+S
+Q
+q
+0.120 0.140 0.180 rg BT /F2 4.90 Tf
+1 0 0 1 157.81 156.50 Tm (Testable) Tj
+ET Q
+q
+0.000 0.447 0.698 RG 0.95 w 1 J 87.00 110.00 m 87.00 86.00 l S
+Q
+q
+0.000 0.447 0.698 RG 0.95 w 1 J 1 j
+89.60 90.20 m
+87.00 86.00 l
+84.40 90.20 l
+S
+Q
+q
+0.000 0.447 0.698 rg BT /F2 5.20 Tf
+1 0 0 1 91.00 96.50 Tm (Non-testable) Tj
+ET Q
+q
+0.940 0.960 0.990 rg
+0.000 0.447 0.698 RG 0.80 w
+18.00 24.00 138.00 62.00 re B
+Q
+q
+0.000 0.447 0.698 rg BT /F2 6.50 Tf
+1 0 0 1 48.81 73.50 Tm (Human PR-Review Track) Tj
+ET Q
+q
+0.000 0.447 0.698 RG 0.45 w 1 J 26.00 69.00 m 148.00 69.00 l S
+Q
+q
+0.120 0.140 0.180 rg BT /F1 5.80 Tf
+1 0 0 1 55.56 57.00 Tm (UX, design, & workflow) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 5.80 Tf
+1 0 0 1 54.84 46.40 Tm (lessons outside fixtures) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 5.80 Tf
+1 0 0 1 56.38 35.80 Tm (\(e.g., 24/36 divan rules\)) Tj
+ET Q
+q
+0.960 0.970 0.980 rg
+0.000 0.620 0.451 RG 0.90 w
+180.00 110.00 138.00 82.00 re B
+Q
+q
+0.000 0.620 0.451 rg
+0.000 0.620 0.451 RG 0.70 w
+180.00 173.00 138.00 19.00 re B
+Q
+q
+1.000 1.000 1.000 rg BT /F2 7.10 Tf
+1 0 0 1 212.23 179.40 Tm (2. Checkable Globally?) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 6.00 Tf
+1 0 0 1 220.74 160.00 Tm (Expressible via AST,) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 6.00 Tf
+1 0 0 1 218.49 148.60 Tm (git diff, folder layout,) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 6.00 Tf
+1 0 0 1 215.91 137.20 Tm (or CLI exit code across) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 6.00 Tf
+1 0 0 1 228.06 125.80 Tm (arbitrary PRs?) Tj
+ET Q
+q
+0.120 0.140 0.180 RG 1.05 w 1 J 318.00 151.00 m 342.00 151.00 l S
+Q
+q
+0.120 0.140 0.180 RG 1.05 w 1 J 1 j
+337.80 153.60 m
+342.00 151.00 l
+337.80 148.40 l
+S
+Q
+q
+0.120 0.140 0.180 rg BT /F2 4.90 Tf
+1 0 0 1 327.02 156.50 Tm (No) Tj
+ET Q
+q
+0.000 0.620 0.451 RG 0.95 w 1 J 249.00 110.00 m 249.00 86.00 l S
+Q
+q
+0.000 0.620 0.451 RG 0.95 w 1 J 1 j
+251.60 90.20 m
+249.00 86.00 l
+246.40 90.20 l
+S
+Q
+q
+0.000 0.620 0.451 rg BT /F2 5.20 Tf
+1 0 0 1 253.00 96.50 Tm (Yes) Tj
+ET Q
+q
+0.930 0.980 0.960 rg
+0.000 0.620 0.451 RG 0.80 w
+180.00 24.00 138.00 62.00 re B
+Q
+q
+0.000 0.620 0.451 rg BT /F2 6.50 Tf
+1 0 0 1 222.47 73.50 Tm (Compile to Check) Tj
+ET Q
+q
+0.000 0.620 0.451 RG 0.45 w 1 J 188.00 69.00 m 310.00 69.00 l S
+Q
+q
+0.120 0.140 0.180 rg BT /F1 5.80 Tf
+1 0 0 1 216.29 57.00 Tm (CI / pre-commit linter +) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 5.80 Tf
+1 0 0 1 222.06 46.40 Tm (1-line prose pointer.) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 5.80 Tf
+1 0 0 1 218.87 35.80 Tm (Back hooks w/ sandbox) Tj
+ET Q
+q
+0.960 0.970 0.980 rg
+0.902 0.624 0.000 RG 0.90 w
+342.00 110.00 138.00 82.00 re B
+Q
+q
+0.902 0.624 0.000 rg
+0.902 0.624 0.000 RG 0.70 w
+342.00 173.00 138.00 19.00 re B
+Q
+q
+1.000 1.000 1.000 rg BT /F2 7.10 Tf
+1 0 0 1 378.14 179.40 Tm (3. Upgrade Re-Test) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 6.00 Tf
+1 0 0 1 381.30 160.00 Tm (30-run Cond. A sweep) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 6.00 Tf
+1 0 0 1 379.86 148.60 Tm (on weakest active tier) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 6.00 Tf
+1 0 0 1 376.50 137.20 Tm (\(not only frontier model\);) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 6.00 Tf
+1 0 0 1 381.90 125.80 Tm (risk-tiered threshold) Tj
+ET Q
+q
+0.120 0.140 0.180 RG 1.05 w 1 J 480.00 151.00 m 504.00 151.00 l S
+Q
+q
+0.120 0.140 0.180 RG 1.05 w 1 J 1 j
+499.80 153.60 m
+504.00 151.00 l
+499.80 148.40 l
+S
+Q
+q
+0.120 0.140 0.180 rg BT /F2 4.90 Tf
+1 0 0 1 486.29 156.50 Tm (Fails) Tj
+ET Q
+q
+0.902 0.624 0.000 RG 0.95 w 1 J 411.00 110.00 m 411.00 86.00 l S
+Q
+q
+0.902 0.624 0.000 RG 0.95 w 1 J 1 j
+413.60 90.20 m
+411.00 86.00 l
+408.40 90.20 l
+S
+Q
+q
+0.902 0.624 0.000 rg BT /F2 5.20 Tf
+1 0 0 1 415.00 96.50 Tm (0/30 \(low risk\)) Tj
+ET Q
+q
+0.990 0.970 0.920 rg
+0.902 0.624 0.000 RG 0.80 w
+342.00 24.00 138.00 62.00 re B
+Q
+q
+0.902 0.624 0.000 rg BT /F2 6.50 Tf
+1 0 0 1 385.28 73.50 Tm (Retire / Migrate) Tj
+ET Q
+q
+0.902 0.624 0.000 RG 0.45 w 1 J 350.00 69.00 m 472.00 69.00 l S
+Q
+q
+0.120 0.140 0.180 rg BT /F1 5.80 Tf
+1 0 0 1 382.17 57.00 Tm (Prune obsolete prose;) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 5.80 Tf
+1 0 0 1 384.67 46.40 Tm (migrate legacy code) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 5.80 Tf
+1 0 0 1 384.84 35.80 Tm (\(e.g., Test* classes\)) Tj
+ET Q
+q
+0.960 0.970 0.980 rg
+0.835 0.369 0.000 RG 0.90 w
+504.00 110.00 138.00 82.00 re B
+Q
+q
+0.835 0.369 0.000 rg
+0.835 0.369 0.000 RG 0.70 w
+504.00 173.00 138.00 19.00 re B
+Q
+q
+1.000 1.000 1.000 rg BT /F2 7.10 Tf
+1 0 0 1 542.91 179.40 Tm (4. Selective Audit) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 6.00 Tf
+1 0 0 1 545.40 160.00 Tm (Keep prose rule; use) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 6.00 Tf
+1 0 0 1 539.28 148.60 Tm (LLM audit only to triage) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 6.00 Tf
+1 0 0 1 545.76 137.20 Tm (ambiguous incidents) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 6.00 Tf
+1 0 0 1 542.64 125.80 Tm (\(never replace linters\)) Tj
+ET Q
+q
+0.835 0.369 0.000 RG 0.95 w 1 J 573.00 110.00 m 573.00 86.00 l S
+Q
+q
+0.835 0.369 0.000 RG 0.95 w 1 J 1 j
+575.60 90.20 m
+573.00 86.00 l
+570.40 90.20 l
+S
+Q
+q
+0.835 0.369 0.000 rg BT /F2 5.20 Tf
+1 0 0 1 577.00 96.50 Tm (Setup) Tj
+ET Q
+q
+0.990 0.950 0.930 rg
+0.835 0.369 0.000 RG 0.80 w
+504.00 24.00 138.00 62.00 re B
+Q
+q
+0.835 0.369 0.000 rg BT /F2 6.50 Tf
+1 0 0 1 541.84 73.50 Tm (Clean Trace Hygiene) Tj
+ET Q
+q
+0.835 0.369 0.000 RG 0.45 w 1 J 512.00 69.00 m 634.00 69.00 l S
+Q
+q
+0.120 0.140 0.180 rg BT /F1 5.80 Tf
+1 0 0 1 542.90 57.00 Tm (Keep git commit, strip) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 5.80 Tf
+1 0 0 1 543.65 46.40 Tm (verifier hints; inspect) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 5.80 Tf
+1 0 0 1 541.33 35.80 Tm (disagreements manually) Tj
+ET Q
+q
+0.450 0.480 0.530 rg BT /F1 5.60 Tf
+1 0 0 1 18.00 8.50 Tm (Empirical 30-run Cond. A median sweep: 10.5 min / $3.02 \(mean $3.53\) on Sonnet 5.6  |  12.5 min / $0.22 on Haiku 5.5  |  7.7 min / <$0.20 on HF open-weight.) Tj
+ET Q
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000263 00000 n 
+0000000360 00000 n 
+0000000462 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+7448
+%%EOF

@@ -1,0 +1,55 @@
+\documentclass[pdflatex,sn-mathphys-ay]{sn-jnl}
+
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.80}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+% Use standard LaTeX table float instead of sn-jnl's threeparttable wrapper so
+% \resizebox{\textwidth}{!} renders inline beside each section without errors.
+\let\table\tableorg
+\let\endtable\endtableorg
+
+\begin{document}
+
+\title[Which AGENTS.md Rules Do AI Coding Agents Follow?]{Which AGENTS.md Rules Do AI Coding Agents Follow? A Causal Study of Model Upgrades, Enforcement, Bloat, and Auditing}
+
+\author*[1]{\fnm{Hassan} \sur{Hassanzadeh Aliabadi}}\email{h.h.aliabadi@gmail.com}
+\affil*[1]{\orgname{Independent Researcher}, \orgaddress{\city{Leipzig}, \country{Germany}}}
+
+\abstract{
+\textbf{Context:} Software teams append natural-language rules to repository files (\texttt{AGENTS.md}, \texttt{CLAUDE.md}) after coding-agent mistakes, risking staleness, attention dilution, and token overhead.
+\textbf{Objective:} We measure which rules remain active across model upgrades, enforcement mechanisms, harnesses, rule bloat, and external open-source repositories, and evaluate leak-free trace auditing.
+\textbf{Method:} Combining an OSF pre-registered core (DOI: 10.17605/OSF.IO/QBYRM) with labeled exploratory extensions, we execute $4{,}185$ sandboxed ablation runs across ten models ($1{,}179$ private \texttt{divan}, $36$ bridge, $2{,}970$ synthetic/open-source) and $2{,}160$ audit calls scored by deterministic AST, git, and linter graders.
+\textbf{Results:} Universal rules fell from \texttt{claude-sonnet-4-6} to \texttt{claude-sonnet-5-6}. On \texttt{negative\_claim}, failures dropped from $12/15$ to $1/30$ by regex and from $15/15$ to $5/30$ by manual check ($8/30$ with hedges, $p<0.001$). On \texttt{newest\_log}, failures dropped from $5/15$ to $0/30$ (fixed-$n{=}15$ $p_{\text{Holm}}=0.25$). Prose matched linters on open-weight \texttt{dead\_heading} ($0/45$) and bloated \texttt{identifier} ($0/80$). It lagged on \texttt{skillcount} ($5/45$ vs.\ $0/45$, Fisher $p=0.056$, $p_{\text{CMH}}=0.020$) and failed on \texttt{gpt-5.4-mini} ($9/12$ vs.\ $0/12$, $p<0.001$). Under $40$-rule bloat, pooled prose shifted modestly ($p_{\text{CA}}=0.154$, $p_{\text{MH}}=0.039$, FE-OLS $p=0.103$). Exploratory non-estimate prose degraded ($p_{\text{MH}}=0.018$, regex-graded). Manual \texttt{negative\_claim:B} checks gave $p_{\text{CA}}=0.047$ explicit and $0.27$ with hedges. Clean auditing hit $4.9\%$ mechanical FPR ($F_1=0.972$) versus $30.6\%$ raw prose FPR ($33/108$). In total, $15/33$ alerts were final-artifact regex misses, giving adjusted FPR $18/93=19.4\%$ ($18.3\%$ excluding one draft catch). Externally, prose cut logging violations ($15/33 \to 2/36$) and curbed legacy \texttt{Test*} classes on open-weight models.
+\textbf{Conclusions:} Compile enforceable invariants into deterministic checks, re-test prose on upgrades for the weakest active model tier, and audit prose selectively.
+}
+
+\keywords{Empirical Software Engineering, Repository Instruction Files, AGENTS.md, Runtime Guardrails, Context Bloat, Cross-Model Auditing, Pre-registered Study}
+
+\maketitle
+
+\input{sections/sec1_intro}
+\input{sections/sec2_related}
+\input{sections/sec3_method}
+\input{sections/sec4_results}
+\input{sections/sec5_discussion}
+\input{sections/sec6_threats}
+\input{sections/sec7_conclusion}
+
+\section*{Statements and Declarations}
+\textbf{Funding:} No external funding was received for conducting this study.\\
+\textbf{Competing Interests:} The author declares no competing financial or non-financial interests.\\
+\textbf{Ethics Approval:} No human subjects participated in this study.\\
+\textbf{Data Availability:} Pre-registration is archived on OSF (\url{https://osf.io/qbyrm/}, DOI: 10.17605/OSF.IO/QBYRM). The zero-PII replication package, scripts, synthetic fixture builder, scrubbed Exp~2B traces, and open-source benchmark runners are public at \url{https://github.com/avtak/agents-harness-study}. A permanent Zenodo archival DOI will be minted from the \texttt{v1.0.0} release.\\
+\textbf{Use of AI Tools (G1 Disclosure):} Separate from the LLM coding agents and post-hoc auditors evaluated as study subjects, AI coding and writing assistants were used during harness engineering, statistical scripting, API metadata verification, and manuscript drafting/copyediting. The sole author independently verified all experimental scripts, primary-source citations, statistical outputs, and manuscript text, and takes full responsibility for all content.\\
+\textbf{Author Contributions:} Hassan Hassanzadeh Aliabadi designed the study, built the experimental harness, executed the analyses, and wrote the manuscript.
+
+\bibliography{refs}
+
+\end{document}

@@ -1,0 +1,248 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 660.00 276.00] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Length 5136 >>
+stream
+q
+1.000 1.000 1.000 rg
+0.00 0.00 660.00 276.00 re f
+Q
+q
+0.120 0.140 0.180 rg BT /F2 10.50 Tf
+1 0 0 1 18.00 257.00 Tm (Experimental Architecture: Three-Benchmark Causal Rule Lifecycle Study) Tj
+ET Q
+q
+0.450 0.480 0.530 rg BT /F1 7.10 Tf
+1 0 0 1 18.00 245.00 Tm (Single-commit orphan snapshots isolate each rule; deterministic AST, git, and linter graders score primary outcomes.) Tj
+ET Q
+q
+0.960 0.970 0.980 rg
+0.120 0.140 0.180 RG 0.70 w
+18.00 96.00 200.00 134.00 re B
+Q
+q
+0.000 0.447 0.698 rg
+0.120 0.140 0.180 RG 0.70 w
+18.00 212.00 200.00 18.00 re B
+Q
+q
+1.000 1.000 1.000 rg BT /F2 7.50 Tf
+1 0 0 1 60.24 217.80 Tm (Study 1: Private Workflow Repo) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 6.25 Tf
+1 0 0 1 26.00 200.50 Tm (Repo: divan \(aggregates only\)) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 6.25 Tf
+1 0 0 1 26.00 189.90 Tm (Models: 4 Claude models \(2 gens\)) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 6.25 Tf
+1 0 0 1 26.00 179.30 Tm (  Sonnet 4.6, 5.6; Haiku 5.5; Opus 5.6) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 6.25 Tf
+1 0 0 1 26.00 168.70 Tm (Rules: 12 testable \(7 prose, 5 mech.\)) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 6.25 Tf
+1 0 0 1 26.00 158.10 Tm (Stage 1 \(Cond. A screen\): n = 525) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 6.25 Tf
+1 0 0 1 26.00 147.50 Tm (Stage 2 \(private A/P/B/N\): n = 654) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 6.25 Tf
+1 0 0 1 26.00 136.90 Tm (+ 36 synthetic-divan bridge runs) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 6.25 Tf
+1 0 0 1 26.00 126.30 Tm (Addresses: RQ1 \(gen.\), RQ2 \(mech.\)) Tj
+ET Q
+q
+0.960 0.970 0.980 rg
+0.120 0.140 0.180 RG 0.70 w
+230.00 96.00 200.00 134.00 re B
+Q
+q
+0.000 0.620 0.451 rg
+0.120 0.140 0.180 RG 0.70 w
+230.00 212.00 200.00 18.00 re B
+Q
+q
+1.000 1.000 1.000 rg BT /F2 7.50 Tf
+1 0 0 1 256.64 217.80 Tm (Study 2: Zero-PII Synthetic Benchmark) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 6.25 Tf
+1 0 0 1 238.00 200.50 Tm (Repo: synthetic-divan \(MIT, clean\)) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 6.25 Tf
+1 0 0 1 238.00 189.90 Tm (Open: Qwen4, DeepSeek, GLM-5.3-Flash) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 6.25 Tf
+1 0 0 1 238.00 179.30 Tm (Proprietary: OpenAI gpt-5.4-mini \(C1\)) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 6.25 Tf
+1 0 0 1 238.00 168.70 Tm (Base A: 540 | Exp 2A+C1: 846) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 6.25 Tf
+1 0 0 1 238.00 158.10 Tm (Upgr. 2+C3b \(loop\): 324 | Upgr. 3: 567) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 6.25 Tf
+1 0 0 1 238.00 147.50 Tm (Exp 2B \(3-cell + diag.\): 2160 calls) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 6.25 Tf
+1 0 0 1 238.00 136.90 Tm (Providers: HF Router + Maritime API) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 6.25 Tf
+1 0 0 1 238.00 126.30 Tm (Addresses: RQ2, RQ3, RQ4, RQ5) Tj
+ET Q
+q
+0.960 0.970 0.980 rg
+0.120 0.140 0.180 RG 0.70 w
+442.00 96.00 200.00 134.00 re B
+Q
+q
+0.835 0.369 0.000 rg
+0.120 0.140 0.180 RG 0.70 w
+442.00 212.00 200.00 18.00 re B
+Q
+q
+1.000 1.000 1.000 rg BT /F2 7.50 Tf
+1 0 0 1 480.54 217.80 Tm (Study 3: External MIT OSS Repos) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 6.25 Tf
+1 0 0 1 450.00 200.50 Tm (python-sdk \(4 Python scenarios\)) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 6.25 Tf
+1 0 0 1 450.00 189.90 Tm (valibot \(4 TypeScript scenarios\)) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 6.25 Tf
+1 0 0 1 450.00 179.30 Tm (Qwen4: 216 | DeepSeek: 216) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 6.25 Tf
+1 0 0 1 450.00 168.70 Tm (GPT-5.4-mini: 108 | GLM-5.4: 108) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 6.25 Tf
+1 0 0 1 450.00 158.10 Tm (Kimi-K3.1: 45 probe | Total n = 693) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 6.25 Tf
+1 0 0 1 450.00 147.50 Tm (Providers: HF, Nebius ZDR, Maritime) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 6.25 Tf
+1 0 0 1 450.00 136.90 Tm (Dual AST/pytest + Manski ITT bounds) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 6.25 Tf
+1 0 0 1 450.00 126.30 Tm (Addresses: RQ5 \(external validity\)) Tj
+ET Q
+q
+0.120 0.140 0.180 RG 1.00 w 1 J 118.00 96.00 m 118.00 74.00 l S
+Q
+q
+0.120 0.140 0.180 RG 1.00 w 1 J 1 j
+120.60 78.20 m
+118.00 74.00 l
+115.40 78.20 l
+S
+Q
+q
+0.120 0.140 0.180 RG 1.00 w 1 J 330.00 96.00 m 330.00 74.00 l S
+Q
+q
+0.120 0.140 0.180 RG 1.00 w 1 J 1 j
+332.60 78.20 m
+330.00 74.00 l
+327.40 78.20 l
+S
+Q
+q
+0.120 0.140 0.180 RG 1.00 w 1 J 542.00 96.00 m 542.00 74.00 l S
+Q
+q
+0.120 0.140 0.180 RG 1.00 w 1 J 1 j
+544.60 78.20 m
+542.00 74.00 l
+539.40 78.20 l
+S
+Q
+q
+0.930 0.960 0.980 rg
+0.120 0.140 0.180 RG 0.70 w
+18.00 44.00 624.00 30.00 re B
+Q
+q
+0.120 0.140 0.180 rg BT /F2 7.60 Tf
+1 0 0 1 203.30 62.50 Tm (Deterministic Single-Commit Protocol & Grading \(Primary Outcomes\)) Tj
+ET Q
+q
+0.120 0.140 0.180 rg BT /F1 6.60 Tf
+1 0 0 1 153.22 51.00 Tm (Orphan snapshot collapse \(no git log leaks\)  |  bwrap isolation  |  AST, git-diff, ruff, eslint, tsc, pytest/vitest graders) Tj
+ET Q
+q
+0.120 0.140 0.180 RG 1.00 w 1 J 330.00 44.00 m 330.00 31.00 l S
+Q
+q
+0.120 0.140 0.180 RG 1.00 w 1 J 1 j
+332.60 35.20 m
+330.00 31.00 l
+327.40 35.20 l
+S
+Q
+q
+0.180 0.220 0.280 rg
+0.120 0.140 0.180 RG 0.70 w
+18.00 10.00 624.00 21.00 re B
+Q
+q
+1.000 1.000 1.000 rg BT /F2 6.80 Tf
+1 0 0 1 118.94 17.50 Tm (Statistical Synthesis: Two-sided exact Fisher, Wilson 95% CIs, BH-FDR \(16/38 primary tests q < 0.05\) -> Tables 6-11 & Figs. 2-7) Tj
+ET Q
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000263 00000 n 
+0000000360 00000 n 
+0000000462 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+5650
+%%EOF
