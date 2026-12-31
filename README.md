@@ -7,7 +7,7 @@ Replication package and manuscript for:
 > **Which AGENTS.md Rules Do AI Coding Agents Follow? A Causal Study of Model Upgrades, Enforcement, Bloat, and Auditing**
 > Hassan Hassanzadeh Aliabadi (Independent Researcher, Leipzig, Germany)
 > Repository: https://github.com/avtak/agents-harness-study
-> Zenodo Archive: https://doi.org/10.5281/zenodo.25850609 (Concept DOI; `v1.0.0`: `10.5281/zenodo.25850610`)
+> Zenodo Archive: https://doi.org/10.5281/zenodo.25850609 (Concept DOI)
 > OSF Pre-registration: https://osf.io/qbyrm/ (`10.17605/OSF.IO/QBYRM`, frozen 2026-12-25)
 
 ## Quick Reproduction (Zero External Dependencies)
