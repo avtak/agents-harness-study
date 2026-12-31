@@ -1,0 +1,28 @@
+{
+  "title": "Which AGENTS.md Rules Do AI Coding Agents Follow? A Causal Study of Model Upgrades, Enforcement, Bloat, and Auditing (Replication Package)",
+  "upload_type": "software",
+  "description": "Zero-PII replication package, pure-stdlib statistical analysis suite (analysis/stats_all.py), sandboxed benchmark runners, rewritten 180-trace Experiment 2B manifest with 180 scrubbed gzipped session traces, and 40-page Springer sn-jnl manuscript covering 4,185 sandboxed ablation runs across ten models and 2,160 audit calls. Study 1 raw private traces are withheld; aggregate counts, CIs, p/q-values, boolean mechanism flags, and manual negative_claim counts are provided in data/study1_aggregates.json.",
+  "creators": [
+    {
+      "name": "Aliabadi, Hassan Hassanzadeh",
+      "affiliation": "Independent Researcher, Leipzig, Germany"
+    }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "Empirical Software Engineering",
+    "AGENTS.md",
+    "AI Coding Agents",
+    "Runtime Guardrails",
+    "Context Bloat",
+    "Cross-Model Auditing",
+    "Pre-registered Study"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.17605/OSF.IO/QBYRM",
+      "relation": "isSupplementTo",
+      "scheme": "doi"
+    }
+  ]
+}
