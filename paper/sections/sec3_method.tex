@@ -168,7 +168,7 @@ Table~\ref{tab:baltes_compliance} maps our design onto the eight reporting guide
 G1 & Declare LLM usage and role & Separates LLMs as study subjects (evaluated agents and Exp~2B auditors) from manuscript authoring tools (disclosed in Statements and Declarations). & Met \\
 G2 & Report model versions \& configs & Table~\ref{tab:model_roster} records pinned IDs, \texttt{Claude Code CLI v2.1.358}, relay pass-through flag, providers, auditor $T{=}0$, \texttt{max\_tokens = 4096}, and timeouts; unexposed provider internals flagged explicitly. & Met \\
 G3 & Report system \& prompt design & Full \texttt{bwrap} flags, relay/proxy design, tool deny lists, minimal-loop system prefix, and verbatim prompts (\texttt{v0}--\texttt{v2}) preserved in runner scripts. & Met \\
-G4 & Report session traces & Zero-PII JSONL results, rewritten $180$-trace manifest, and all $180$ scrubbed gzipped Exp~2B session traces (\texttt{data/exp2b/traces/*.jsonl.gz}) published at \url{https://github.com/avtak/agents-harness-study} alongside \texttt{study1\_aggregates.json} and \texttt{exp2b\_adjudication.json}, supporting full Exp~2B prompt reconstruction and replay (\texttt{--dry-run-manifest}); Study~1 raw traces stay private. & Public$^{a}$ \\
+G4 & Report session traces & Zero-PII JSONL results, rewritten $180$-trace manifest, and all $180$ scrubbed gzipped Exp~2B session traces (\texttt{data/exp2b/traces/*.jsonl.gz}) archived on Zenodo (DOI: \texttt{10.5281/zenodo.25850609}; \url{https://github.com/avtak/agents-harness-study}) alongside \texttt{study1\_aggregates.json} and \texttt{exp2b\_adjudication.json}, supporting full Exp~2B prompt reconstruction and replay (\texttt{--dry-run-manifest}); Study~1 raw traces stay private. & Met$^{a}$ \\
 G5 & Suitable baselines \& metrics & Three-arm A/P/B ablation, placebo~\texttt{N}, Wilson $95\%$ CIs, stratified CMH, Fisher exact, Holm/BH-FDR, CA/MH trend, OLS token slopes, and \texttt{v0} vs.\ \texttt{v1}/\texttt{v2} transfer split (reported in Section~\ref{sec:rq2}). & Met \\
 G6 & Open LLM baselines & Evaluates \texttt{Qwen4-35B-A3B}, \texttt{DeepSeek-V4.1-Flash-1214}, \texttt{GLM-5.3-Flash}, \texttt{GLM-5.4}, and \texttt{Kimi-K3.1-Pro} alongside proprietary Claude models and \texttt{gpt-5.4-mini}, bridged by $36$ \texttt{synthetic-divan} Sonnet~5.6 runs. & Met \\
 G7 & Human/det.\ validation & All primary verdicts use deterministic AST, git, or linter checks; Exp~2B validates auditors against deterministic labels plus single-author unblinded adjudication of all $33$ clean prose false positives (no second rater). & Partial \\
@@ -179,7 +179,7 @@ G8 & Limitations \& mitigations & Section~\ref{sec:threats} documents caught lea
 \vspace{2pt}
 \begin{flushleft}
 \footnotesize
-$^{a}$Public GitHub repository is live at \url{https://github.com/avtak/agents-harness-study}; permanent Zenodo archival DOI will be minted from the \texttt{v1.0.0} release. OSF pre-registration is already public.
+$^{a}$Public GitHub repository: \url{https://github.com/avtak/agents-harness-study}; permanent Zenodo Concept DOI: \texttt{10.5281/zenodo.25850609} (\texttt{v1.0.0}: \texttt{10.5281/zenodo.25850610}). OSF pre-registration is also public (\texttt{10.17605/OSF.IO/QBYRM}).
 \end{flushleft}
 \end{table}
 
