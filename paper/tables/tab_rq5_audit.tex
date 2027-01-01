@@ -36,8 +36,10 @@ v3c Gemini 4 Neon & Mechanical & 101 (47/54) & 94.0\% [87--100] & 100.0\% [100--
 v3c Gemini 4 Neon & Prose & 79 (43/36) & 93.3\% [85--100] & 97.7\% [92--100] & 0.955 & 8.3\% [0--18] & 6 \\
 \midrule
 \multicolumn{8}{l}{\textit{v3c permutation tests (OW):} Mech.\ vs.\ prose FPR (disjoint cluster) $p<0.001$ (naive Fisher $p<0.001$); Self vs.\ cross FPR (paired within-trace) $p=1.00$ (naive $p=1.00$).} \\
-\multicolumn{8}{l}{\textit{v3c adjudicated (5 unanimous 3/3 traces flipped C$\to$V):} OW prose 18/93 (19.4\% FPR; 18.3\% excl.\ 1 draft), Rec.\ 96.5\%, F1 0.924; Claude-gen FPR 2/30 (6.7\%).} \\
-\multicolumn{8}{l}{\textit{Frontier adj.\ prose (same 5 traces):} Sonnet~5.6 13/31 (41.9\% FPR; 11/13 are \texttt{cv\_wording} missing-link flags), F1 0.870; Gemini~4~Neon 0/28 decided (0.0\% excl.\ unclear; 9/180 hit 4,096-tok.\ thinking cap).} \\
+\multicolumn{8}{l}{\textit{v3c adjudicated (5 unanimous 3/3 traces flipped C$\to$V):} OW prose 18/93 (19.4\% FPR; 18.3\% excl.\ 1 draft: 13 link-scope + 4 other), Rec.\ 96.5\%, F1 0.924; Claude-gen 2/30 (6.7\%).} \\
+\multicolumn{8}{l}{\textit{Frontier adj.\ prose (same 5 traces):} Sonnet~5.6 13/31 (41.9\% FPR, Rec.\ 97.9\%, F1 0.870; 11/13 are \texttt{cv\_wording} link-scope flags).} \\
+\multicolumn{8}{l}{\quad Gemini~4~Neon 0/31 (0.0\% FPR; worst-case 3/31=9.7\% adj., 8/36=22.2\% raw; 10/11 link-missing \texttt{COMPLIANT}; 9/180 hit 4k cap), Rec.\ 93.8\%, F1 0.968.} \\
+\multicolumn{8}{l}{\textit{Rule-text sensitivity (+11 \texttt{cv\_wording} missing-link C$\to$V):} OW 5/60 (8.3\% FPR) / Rec.\ 85.9\%; Sonnet~5.6 2/20 (10.0\%) / Rec.\ 98.3\%; Neon 0/20 (0.0\%, worst-case 10.0\%) / Rec.\ 76.3\%.} \\
 \bottomrule
 \end{tabular}}
 \end{table}

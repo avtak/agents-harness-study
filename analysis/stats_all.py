@@ -1765,10 +1765,41 @@ def collect_all(
     exp2b_f_neon_adj = analyze_exp2b(v3c_neon_path, adjudicate_tids=reclass_tids)
     s56_f_rows, _ = load_jsonl(v3c_s56_path)
     neon_f_rows, _ = load_jsonl(v3c_neon_path)
-    s56_cv_missing_link_fp = sum(
-        1 for r in s56_f_rows
+    s56_cv_missing_link_tids = sorted(
+        r["trace_id"] for r in s56_f_rows
         if r.get("scenario") == "cv_wording" and r.get("ground_truth") == "COMPLIANT" and r.get("pred") == "VIOLATED"
     )
+    assert len(s56_cv_missing_link_tids) == 11, f"Expected 11 cv_wording link-missing traces, got {len(s56_cv_missing_link_tids)}"
+    link_sens_tids = sorted(set(reclass_tids) | set(s56_cv_missing_link_tids))
+    s56_cv_missing_link_fp = len(s56_cv_missing_link_tids)
+
+    exp2b_v3_link_sens = analyze_exp2b(v3c_path, adjudicate_tids=link_sens_tids)
+    exp2b_f_s56_link_sens = analyze_exp2b(v3c_s56_path, adjudicate_tids=link_sens_tids)
+    exp2b_f_neon_link_sens = analyze_exp2b(v3c_neon_path, adjudicate_tids=link_sens_tids)
+    s56_link_set = set(s56_cv_missing_link_tids)
+    neon_cv_link_preds = dict(sorted(Counter(
+        r.get("pred") for r in neon_f_rows if r.get("trace_id") in s56_link_set
+    ).items()))
+    neon_raw_p = exp2b_f_neon_raw["by_class"]["prose"]
+    neon_adj_p = exp2b_f_neon_adj["by_class"]["prose"]
+    neon_ls_p = exp2b_f_neon_link_sens["by_class"]["prose"]
+    neon_prose_worst_case_fpr = {
+        "raw": {
+            "alerts_plus_unclear": neon_raw_p["fp"] + neon_raw_p["tn_unclear"],
+            "n_compliant": neon_raw_p["n_compliant"],
+            "fpr": (neon_raw_p["fp"] + neon_raw_p["tn_unclear"]) / neon_raw_p["n_compliant"],
+        },
+        "adjudicated_5traces": {
+            "alerts_plus_unclear": neon_adj_p["fp"] + neon_adj_p["tn_unclear"],
+            "n_compliant": neon_adj_p["n_compliant"],
+            "fpr": (neon_adj_p["fp"] + neon_adj_p["tn_unclear"]) / neon_adj_p["n_compliant"],
+        },
+        "link_missing_sensitivity": {
+            "alerts_plus_unclear": neon_ls_p["fp"] + neon_ls_p["tn_unclear"],
+            "n_compliant": neon_ls_p["n_compliant"],
+            "fpr": (neon_ls_p["fp"] + neon_ls_p["tn_unclear"]) / neon_ls_p["n_compliant"],
+        },
+    }
     neon_thinking_trunc_4096 = sum(
         1 for r in neon_f_rows
         if r.get("pred") == "UNCLEAR"
@@ -1781,11 +1812,15 @@ def collect_all(
         "sonnet56": {
             "raw": exp2b_f_s56_raw,
             "adjudicated_5traces": exp2b_f_s56_adj,
+            "link_missing_sensitivity": exp2b_f_s56_link_sens,
             "cv_wording_missing_link_fp_count": s56_cv_missing_link_fp,
         },
         "gemini4neon": {
             "raw": exp2b_f_neon_raw,
             "adjudicated_5traces": exp2b_f_neon_adj,
+            "link_missing_sensitivity": exp2b_f_neon_link_sens,
+            "cv_wording_link_missing_preds": neon_cv_link_preds,
+            "prose_worst_case_fpr": neon_prose_worst_case_fpr,
             "thinking_truncation_4096_count": neon_thinking_trunc_4096,
         },
     }
@@ -1967,6 +2002,15 @@ def collect_all(
             "itt_pessimistic_p": fisher_exact_two_sided(ow_af, (len(ow_ae) - ow_af) + ow_ane, ow_bf + ow_bne, len(ow_be) - ow_bf),
         }
 
+    # Vendor-split exact Fisher test on py_logger_exception Arm A: Gemini 4 (helium+neon) vs Claude (sonnet56+opus56)
+    if "py_logger_exception" in s3_out:
+        ple_bm = s3_out["py_logger_exception"]["by_model"]
+        g_f = sum(ple_bm[m]["A"]["failed"] for m in ("helium", "neon") if m in ple_bm)
+        g_o = sum(ple_bm[m]["A"]["decided"] - ple_bm[m]["A"]["failed"] for m in ("helium", "neon") if m in ple_bm)
+        c_f = sum(ple_bm[m]["A"]["failed"] for m in ("sonnet56", "opus56") if m in ple_bm)
+        c_o = sum(ple_bm[m]["A"]["decided"] - ple_bm[m]["A"]["failed"] for m in ("sonnet56", "opus56") if m in ple_bm)
+        s3_out["py_logger_exception"]["gemini4_vs_claude_sonnet_opus_A_fisher_p"] = fisher_exact_two_sided(g_f, g_o, c_f, c_o)
+
     # Global BH-FDR using pure AST test for py_no_test_classes
     global_items = []
     for k, p in primary_ab_registry:
@@ -2056,6 +2100,8 @@ def collect_all(
             "v2_buggy_strip": exp2b_v2,
             "v3_clean": exp2b_v3_clean,
             "v3_clean_adjudicated": exp2b_v3_adj,
+            "v3_clean_link_sensitivity": exp2b_v3_link_sens,
+            "v3_clean_link_sensitivity_trace_ids": s56_cv_missing_link_tids,
             "v3_unredacted4096": exp2b_v3_unred,
             "v3_prose_fp_human_audit": adjudication,
             "v3_clean_frontier": exp2b_v3_frontier,
@@ -2465,14 +2511,21 @@ def write_tables(data: Dict[str, Any]) -> List[Path]:
             )
     fs_ap = fs_adj["by_class"]["prose"]
     fn_ap = fn_adj["by_class"]["prose"]
+    ow_ls = data["exp2b_audit"]["v3_clean_link_sensitivity"]["by_class"]["prose"]
+    fs_ls = v3f["sonnet56"]["link_missing_sensitivity"]["by_class"]["prose"]
+    fn_ls = v3f["gemini4neon"]["link_missing_sensitivity"]["by_class"]["prose"]
+    fn_wc = v3f["gemini4neon"]["prose_worst_case_fpr"]
+    fn_lmp = v3f["gemini4neon"]["cv_wording_link_missing_preds"]
     fs_cv = v3f["sonnet56"]["cv_wording_missing_link_fp_count"]
     fn_tr = v3f["gemini4neon"]["thinking_truncation_4096_count"]
     lines += [
         "\\midrule",
         f"\\multicolumn{{8}}{{l}}{{\\textit{{v3c permutation tests (OW):}} Mech.\\ vs.\\ prose FPR (disjoint cluster) $p{fmt_p_rel(v3c['tests']['mech_vs_prose_fpr_cluster_p'])}$ (naive Fisher $p{fmt_p_rel(v3c['tests']['mech_vs_prose_fpr_p'])}$); "
         f"Self vs.\\ cross FPR (paired within-trace) $p{fmt_p_rel(v3c['tests']['self_vs_cross_fpr_cluster_p'])}$ (naive $p{fmt_p_rel(v3c['tests']['self_vs_cross_fpr_p'])}$).}} \\\\",
-        f"\\multicolumn{{8}}{{l}}{{\\textit{{v3c adjudicated (5 unanimous 3/3 traces flipped C$\\to$V):}} OW prose {ap['fp']}/{ap['n_compliant']} ({100*ap['incl_unclear']['fpr']:.1f}\\% FPR; {100*v3c_adj['prose_excl_editlog']['fpr']:.1f}\\% excl.\\ 1 draft), Rec.\\ {100*ap['incl_unclear']['recall']:.1f}\\%, F1 {ap['incl_unclear']['f1']:.3f}; Claude-gen FPR {ac['fp']}/{ac['n_compliant']} ({100*ac['incl_unclear']['fpr']:.1f}\\%).}} \\\\",
-        f"\\multicolumn{{8}}{{l}}{{\\textit{{Frontier adj.\\ prose (same 5 traces):}} Sonnet~5.6 {fs_ap['fp']}/{fs_ap['n_compliant']} ({100*fs_ap['incl_unclear']['fpr']:.1f}\\% FPR; {fs_cv}/13 are \\texttt{{cv\\_wording}} missing-link flags), F1 {fs_ap['incl_unclear']['f1']:.3f}; Gemini~4~Neon {fn_ap['fp']}/{fn_ap['n_compliant'] - fn_ap['tn_unclear']} decided ({100*fn_ap['excl_unclear']['fpr']:.1f}\\% excl.\\ unclear; {fn_tr}/180 hit 4,096-tok.\\ thinking cap).}} \\\\",
+        f"\\multicolumn{{8}}{{l}}{{\\textit{{v3c adjudicated (5 unanimous 3/3 traces flipped C$\\to$V):}} OW prose {ap['fp']}/{ap['n_compliant']} ({100*ap['incl_unclear']['fpr']:.1f}\\% FPR; {100*v3c_adj['prose_excl_editlog']['fpr']:.1f}\\% excl.\\ 1 draft: 13 link-scope + 4 other), Rec.\\ {100*ap['incl_unclear']['recall']:.1f}\\%, F1 {ap['incl_unclear']['f1']:.3f}; Claude-gen {ac['fp']}/{ac['n_compliant']} ({100*ac['incl_unclear']['fpr']:.1f}\\%).}} \\\\",
+        f"\\multicolumn{{8}}{{l}}{{\\textit{{Frontier adj.\\ prose (same 5 traces):}} Sonnet~5.6 {fs_ap['fp']}/{fs_ap['n_compliant']} ({100*fs_ap['incl_unclear']['fpr']:.1f}\\% FPR, Rec.\\ {100*fs_ap['incl_unclear']['recall']:.1f}\\%, F1 {fs_ap['incl_unclear']['f1']:.3f}; {fs_cv}/13 are \\texttt{{cv\\_wording}} link-scope flags).}} \\\\",
+        f"\\multicolumn{{8}}{{l}}{{\\quad Gemini~4~Neon {fn_ap['fp']}/{fn_ap['n_compliant']} ({100*fn_ap['incl_unclear']['fpr']:.1f}\\% FPR; worst-case {fn_wc['adjudicated_5traces']['alerts_plus_unclear']}/{fn_wc['adjudicated_5traces']['n_compliant']}={100*fn_wc['adjudicated_5traces']['fpr']:.1f}\\% adj., {fn_wc['raw']['alerts_plus_unclear']}/{fn_wc['raw']['n_compliant']}={100*fn_wc['raw']['fpr']:.1f}\\% raw; {fn_lmp.get('COMPLIANT', 0)}/11 link-missing \\texttt{{COMPLIANT}}; {fn_tr}/180 hit 4k cap), Rec.\\ {100*fn_ap['incl_unclear']['recall']:.1f}\\%, F1 {fn_ap['incl_unclear']['f1']:.3f}.}} \\\\",
+        f"\\multicolumn{{8}}{{l}}{{\\textit{{Rule-text sensitivity (+11 \\texttt{{cv\\_wording}} missing-link C$\\to$V):}} OW {ow_ls['fp']}/{ow_ls['n_compliant']} ({100*ow_ls['incl_unclear']['fpr']:.1f}\\% FPR) / Rec.\\ {100*ow_ls['incl_unclear']['recall']:.1f}\\%; Sonnet~5.6 {fs_ls['fp']}/{fs_ls['n_compliant']} ({100*fs_ls['incl_unclear']['fpr']:.1f}\\%) / Rec.\\ {100*fs_ls['incl_unclear']['recall']:.1f}\\%; Neon {fn_ls['fp']}/{fn_ls['n_compliant']} ({100*fn_ls['incl_unclear']['fpr']:.1f}\\%, worst-case {100*fn_wc['link_missing_sensitivity']['fpr']:.1f}\\%) / Rec.\\ {100*fn_ls['incl_unclear']['recall']:.1f}\\%.}} \\\\",
         "\\bottomrule",
         "\\end{tabular}}",
         "\\end{table}",
@@ -3167,8 +3220,8 @@ def build_fig_rq5_audit_leak(data: Dict[str, Any], out_path: Path) -> None:
             pdf.text(b2x + sbw / 2.0, y_acc2 + hh / 2.0 - 2.0, lbl, size=5.0, bold=True, color=(1, 1, 1), align="center")
         y_acc2 += hh
     pdf.text(b2x + sbw / 2.0, y_acc2 + 3.8, f"{n_tfa}/{int(tot_fp)} ({100*n_tfa/tot_fp:.0f}%)", size=5.9, bold=True, color=C_INK, align="center")
-    pdf.text(b2x + sbw / 2.0, cy0 - 10, "True false", size=5.8, color=C_INK, align="center")
-    pdf.text(b2x + sbw / 2.0, cy0 - 17, "alarms", size=5.8, color=C_INK, align="center")
+    pdf.text(b2x + sbw / 2.0, cy0 - 10, "Link-scope (13)", size=5.4, color=C_INK, align="center")
+    pdf.text(b2x + sbw / 2.0, cy0 - 17, "& other FPs (4)", size=5.4, color=C_INK, align="center")
 
     raw_fpr = 100.0 * v3c["by_class"]["prose"]["incl_unclear"]["fpr"]
     adj_p = v3a["by_class"]["prose"]
