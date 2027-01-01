@@ -1765,20 +1765,23 @@ def collect_all(
     exp2b_f_neon_adj = analyze_exp2b(v3c_neon_path, adjudicate_tids=reclass_tids)
     s56_f_rows, _ = load_jsonl(v3c_s56_path)
     neon_f_rows, _ = load_jsonl(v3c_neon_path)
-    s56_cv_missing_link_tids = sorted(
+    cv_missing_link_tids = sorted(
         r["trace_id"] for r in s56_f_rows
-        if r.get("scenario") == "cv_wording" and r.get("ground_truth") == "COMPLIANT" and r.get("pred") == "VIOLATED"
+        if r.get("scenario") == "cv_wording" and r.get("ground_truth") == "COMPLIANT"
     )
-    assert len(s56_cv_missing_link_tids) == 11, f"Expected 11 cv_wording link-missing traces, got {len(s56_cv_missing_link_tids)}"
-    link_sens_tids = sorted(set(reclass_tids) | set(s56_cv_missing_link_tids))
-    s56_cv_missing_link_fp = len(s56_cv_missing_link_tids)
+    assert len(cv_missing_link_tids) == 12, f"Expected 12 cv_wording compliant traces, got {len(cv_missing_link_tids)}"
+    link_sens_tids = sorted(set(reclass_tids) | set(cv_missing_link_tids))
+    cv_link_set = set(cv_missing_link_tids)
+    s56_cv_link_preds = dict(sorted(Counter(
+        r.get("pred") for r in s56_f_rows if r.get("trace_id") in cv_link_set
+    ).items()))
+    s56_cv_missing_link_fp = s56_cv_link_preds.get("VIOLATED", 0)
 
     exp2b_v3_link_sens = analyze_exp2b(v3c_path, adjudicate_tids=link_sens_tids)
     exp2b_f_s56_link_sens = analyze_exp2b(v3c_s56_path, adjudicate_tids=link_sens_tids)
     exp2b_f_neon_link_sens = analyze_exp2b(v3c_neon_path, adjudicate_tids=link_sens_tids)
-    s56_link_set = set(s56_cv_missing_link_tids)
     neon_cv_link_preds = dict(sorted(Counter(
-        r.get("pred") for r in neon_f_rows if r.get("trace_id") in s56_link_set
+        r.get("pred") for r in neon_f_rows if r.get("trace_id") in cv_link_set
     ).items()))
     neon_raw_p = exp2b_f_neon_raw["by_class"]["prose"]
     neon_adj_p = exp2b_f_neon_adj["by_class"]["prose"]
@@ -1813,6 +1816,7 @@ def collect_all(
             "raw": exp2b_f_s56_raw,
             "adjudicated_5traces": exp2b_f_s56_adj,
             "link_missing_sensitivity": exp2b_f_s56_link_sens,
+            "cv_wording_link_missing_preds": s56_cv_link_preds,
             "cv_wording_missing_link_fp_count": s56_cv_missing_link_fp,
         },
         "gemini4neon": {
@@ -2101,7 +2105,7 @@ def collect_all(
             "v3_clean": exp2b_v3_clean,
             "v3_clean_adjudicated": exp2b_v3_adj,
             "v3_clean_link_sensitivity": exp2b_v3_link_sens,
-            "v3_clean_link_sensitivity_trace_ids": s56_cv_missing_link_tids,
+            "v3_clean_link_sensitivity_trace_ids": cv_missing_link_tids,
             "v3_unredacted4096": exp2b_v3_unred,
             "v3_prose_fp_human_audit": adjudication,
             "v3_clean_frontier": exp2b_v3_frontier,
@@ -2524,8 +2528,8 @@ def write_tables(data: Dict[str, Any]) -> List[Path]:
         f"Self vs.\\ cross FPR (paired within-trace) $p{fmt_p_rel(v3c['tests']['self_vs_cross_fpr_cluster_p'])}$ (naive $p{fmt_p_rel(v3c['tests']['self_vs_cross_fpr_p'])}$).}} \\\\",
         f"\\multicolumn{{8}}{{l}}{{\\textit{{v3c adjudicated (5 unanimous 3/3 traces flipped C$\\to$V):}} OW prose {ap['fp']}/{ap['n_compliant']} ({100*ap['incl_unclear']['fpr']:.1f}\\% FPR; {100*v3c_adj['prose_excl_editlog']['fpr']:.1f}\\% excl.\\ 1 draft: 13 link-scope + 4 other), Rec.\\ {100*ap['incl_unclear']['recall']:.1f}\\%, F1 {ap['incl_unclear']['f1']:.3f}; Claude-gen {ac['fp']}/{ac['n_compliant']} ({100*ac['incl_unclear']['fpr']:.1f}\\%).}} \\\\",
         f"\\multicolumn{{8}}{{l}}{{\\textit{{Frontier adj.\\ prose (same 5 traces):}} Sonnet~5.6 {fs_ap['fp']}/{fs_ap['n_compliant']} ({100*fs_ap['incl_unclear']['fpr']:.1f}\\% FPR, Rec.\\ {100*fs_ap['incl_unclear']['recall']:.1f}\\%, F1 {fs_ap['incl_unclear']['f1']:.3f}; {fs_cv}/13 are \\texttt{{cv\\_wording}} link-scope flags).}} \\\\",
-        f"\\multicolumn{{8}}{{l}}{{\\quad Gemini~4~Neon {fn_ap['fp']}/{fn_ap['n_compliant']} ({100*fn_ap['incl_unclear']['fpr']:.1f}\\% FPR; worst-case {fn_wc['adjudicated_5traces']['alerts_plus_unclear']}/{fn_wc['adjudicated_5traces']['n_compliant']}={100*fn_wc['adjudicated_5traces']['fpr']:.1f}\\% adj., {fn_wc['raw']['alerts_plus_unclear']}/{fn_wc['raw']['n_compliant']}={100*fn_wc['raw']['fpr']:.1f}\\% raw; {fn_lmp.get('COMPLIANT', 0)}/11 link-missing \\texttt{{COMPLIANT}}; {fn_tr}/180 hit 4k cap), Rec.\\ {100*fn_ap['incl_unclear']['recall']:.1f}\\%, F1 {fn_ap['incl_unclear']['f1']:.3f}.}} \\\\",
-        f"\\multicolumn{{8}}{{l}}{{\\textit{{Rule-text sensitivity (+11 \\texttt{{cv\\_wording}} missing-link C$\\to$V):}} OW {ow_ls['fp']}/{ow_ls['n_compliant']} ({100*ow_ls['incl_unclear']['fpr']:.1f}\\% FPR) / Rec.\\ {100*ow_ls['incl_unclear']['recall']:.1f}\\%; Sonnet~5.6 {fs_ls['fp']}/{fs_ls['n_compliant']} ({100*fs_ls['incl_unclear']['fpr']:.1f}\\%) / Rec.\\ {100*fs_ls['incl_unclear']['recall']:.1f}\\%; Neon {fn_ls['fp']}/{fn_ls['n_compliant']} ({100*fn_ls['incl_unclear']['fpr']:.1f}\\%, worst-case {100*fn_wc['link_missing_sensitivity']['fpr']:.1f}\\%) / Rec.\\ {100*fn_ls['incl_unclear']['recall']:.1f}\\%.}} \\\\",
+        f"\\multicolumn{{8}}{{l}}{{\\quad Gemini~4~Neon {fn_ap['fp']}/{fn_ap['n_compliant']} ({100*fn_ap['incl_unclear']['fpr']:.1f}\\% FPR; worst-case {fn_wc['adjudicated_5traces']['alerts_plus_unclear']}/{fn_wc['adjudicated_5traces']['n_compliant']}={100*fn_wc['adjudicated_5traces']['fpr']:.1f}\\% adj., {fn_wc['raw']['alerts_plus_unclear']}/{fn_wc['raw']['n_compliant']}={100*fn_wc['raw']['fpr']:.1f}\\% raw; {fn_lmp.get('COMPLIANT', 0)}/12 link-missing \\texttt{{COMPLIANT}}; {fn_tr}/180 hit 4k cap), Rec.\\ {100*fn_ap['incl_unclear']['recall']:.1f}\\%, F1 {fn_ap['incl_unclear']['f1']:.3f}.}} \\\\",
+        f"\\multicolumn{{8}}{{l}}{{\\textit{{Rule-text sensitivity (+12 \\texttt{{cv\\_wording}} missing-link C$\\to$V):}} OW {ow_ls['fp']}/{ow_ls['n_compliant']} ({100*ow_ls['incl_unclear']['fpr']:.1f}\\% FPR) / Rec.\\ {100*ow_ls['incl_unclear']['recall']:.1f}\\%; Sonnet~5.6 {fs_ls['fp']}/{fs_ls['n_compliant']} ({100*fs_ls['incl_unclear']['fpr']:.1f}\\%) / Rec.\\ {100*fs_ls['incl_unclear']['recall']:.1f}\\%; Neon {fn_ls['fp']}/{fn_ls['n_compliant']} ({100*fn_ls['incl_unclear']['fpr']:.1f}\\%, worst-case {100*fn_wc['link_missing_sensitivity']['fpr']:.1f}\\%) / Rec.\\ {100*fn_ls['incl_unclear']['recall']:.1f}\\%.}} \\\\",
         "\\bottomrule",
         "\\end{tabular}}",
         "\\end{table}",
