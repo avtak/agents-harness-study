@@ -32,12 +32,18 @@ S2 HF (3-fam.) & \texttt{identifier} (M) & 33/45 & 0/45 & 0/45 & $+73$ [+57,+84]
 S2 HF (3-fam.) & \texttt{negative\_claim} (P) & 27/45 & --- & 8/45 & $+42$ [+22,+58] & $<0.001$ & $<0.001$ & $<0.001$ & +10.8k / --- \\
 S2 HF (3-fam.) & \texttt{skillcount} (M) & 36/45 & 5/45 & 0/45 & $+80$ [+64,+89] & $<0.001$ & $<0.001$ & $<0.001$ & +32.7k / --- \\
 \midrule
-\multicolumn{10}{l}{\textit{Post-review exploratory C1 sub-panel: OpenAI \texttt{gpt-5.4-mini} via Maritime (outside 38-test global BH-FDR family):}} \\
+\multicolumn{10}{l}{\textit{Exploratory C1 sub-panel: OpenAI \texttt{gpt-5.4-mini} + direct-API Anthropic/Gemini~4 (outside 38-test global BH-FDR family):}} \\
 Model & Scenario (Class) & A & P & B & $\Delta$(P$-$B) pp [95\% CI] & $p$ (A vs B) & $p$ (P vs B) & --- & --- \\
 \midrule
 S2 GPT-5.4-mini & \texttt{dead\_heading} (M) & 6/6 & 6/6 & 0/6 & $+100$ [+45,+100] & $0.002$ & $0.002$ & --- & --- \\
 S2 GPT-5.4-mini & \texttt{skillcount} (M) & 6/6 & 3/6 & 0/6 & $+50$ [+0,+81] & $0.002$ & $0.18$ & --- & --- \\
-\multicolumn{10}{l}{\textit{Pooled P vs.\ B:} GPT-5.4-mini P = 9/12 vs.\ B = 0/12 ($\Delta$(P$-$B) = $+75$ [+38,+91] pp, Fisher $p<0.001$). HF C1 P vs.\ B: \texttt{skillcount} $5/45$ vs.\ $0/45$ (Fisher $p=0.056$, $p_{\text{CMH}}=0.020$); \texttt{dead\_heading} $0/45$ vs.\ $0/45$.} \\
+S2 Sonnet 5.6 & \texttt{dead\_heading} (M) & 0/9 & 0/9 & 0/9 & $+0$ [-30,+30] & $1.00$ & $1.00$ & --- & --- \\
+S2 Sonnet 5.6 & \texttt{skillcount} (M) & 4/9 & 0/9 & 0/9 & $+0$ [-30,+30] & $0.082$ & $1.00$ & --- & --- \\
+S2 Gemini 4 Helium & \texttt{dead\_heading} (M) & 3/9 & 0/9 & 0/9 & $+0$ [-30,+30] & $0.21$ & $1.00$ & --- & --- \\
+S2 Gemini 4 Helium & \texttt{skillcount} (M) & 5/9 & 0/9 & 0/9 & $+0$ [-30,+30] & $0.029$ & $1.00$ & --- & --- \\
+S2 Gemini 4 Neon & \texttt{dead\_heading} (M) & 0/9 & 0/9 & 0/9 & $+0$ [-30,+30] & $1.00$ & $1.00$ & --- & --- \\
+S2 Gemini 4 Neon & \texttt{skillcount} (M) & 4/9 & 0/9 & 0/9 & $+0$ [-30,+30] & $0.082$ & $1.00$ & --- & --- \\
+\multicolumn{10}{l}{\textit{Pooled P vs.\ B:} GPT-5.4-mini P = 9/12 vs.\ B = 0/12 ($\Delta$(P$-$B) = $+75$ [+38,+91] pp, Fisher $p<0.001$). Direct-API frontier (3 models): P = 0/54 vs.\ B = 0/54. HF C1 P vs.\ B: \texttt{skillcount} $5/45$ vs.\ $0/45$ (Fisher $p=0.056$, $p_{\text{CMH}}=0.020$); \texttt{dead\_heading} $0/45$ vs.\ $0/45$.} \\
 \bottomrule
 \end{tabular}}
 \end{table}

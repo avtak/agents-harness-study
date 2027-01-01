@@ -724,8 +724,10 @@ console.log(JSON.stringify({ ifaces, issues }));
 def _grade_clone(clone_dir: Path, name: str, variant: int, tinfo: dict[str, Any]) -> dict[str, Any]:
     sc = SCENARIOS[name]
     out: dict[str, Any] = {}
-    py_venv = str(clone_dir / ".venv/bin/python")
-    ruff_bin = str(clone_dir / ".venv/bin/ruff")
+    clone_py = clone_dir / ".venv/bin/python"
+    clone_ruff = clone_dir / ".venv/bin/ruff"
+    py_venv = str(clone_py if clone_py.exists() else (PY_FIXTURE / ".venv/bin/python"))
+    ruff_bin = str(clone_ruff if clone_ruff.exists() else (PY_FIXTURE / ".venv/bin/ruff"))
     py_env = dict(
         os.environ,
         PYTHONPATH=f"{clone_dir}/src:{clone_dir}/src/mcp-types:{clone_dir}/examples",
@@ -871,7 +873,7 @@ def _ensure_deno_shim(home_dir: Path) -> None:
 def _outer_wrap_quiet(cmd: list[str]) -> list[str]:
     return [
         "systemd-run", "--user", "--scope", "-q",
-        "-p", "MemoryMax=1G", "-p", "CPUQuota=200%", "nice", "-n", "19",
+        "-p", "MemoryMax=4G", "-p", "CPUQuota=200%", "nice", "-n", "19",
     ] + cmd
 
 
@@ -893,7 +895,7 @@ def _bwrap_cmd_oss(
         if UV_PY_DIR.is_dir():
             extra += ["--ro-bind", str(UV_PY_DIR), "/home/sandbox/.local/share/uv/python"]
         extra += ["--setenv", "UV_NO_SYNC", "1"]
-        extra += ["--setenv", "PYTEST_XDIST_AUTO_NUM_WORKERS", "2"]
+        extra += ["--setenv", "PYTEST_XDIST_AUTO_NUM_WORKERS", "1"]
         if name == "py_encoding_pep597" and cond == "B":
             extra += ["--setenv", "PYTHONWARNDEFAULTENCODING", "1"]
         else:
@@ -1224,7 +1226,10 @@ def _run_one(
         if tpath:
             shutil.copy2(tpath, traces_dir / f"{stem}.jsonl")
 
-        grade = _grade_clone(clone_dir, name, variant, tinfo)
+        if exit_code < 0:
+            grade = {"verdict": "unclear", "killed_signal": -exit_code}
+        else:
+            grade = _grade_clone(clone_dir, name, variant, tinfo)
         row: dict[str, Any] = {
             "study": "study3_oss",
             "repo": sc["repo"],

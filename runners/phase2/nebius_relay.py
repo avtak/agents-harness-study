@@ -78,7 +78,11 @@ def _uses_max_completion_tokens(model: str) -> bool:
     return bare.startswith(("gpt-5", "gpt-6", "o1", "o3", "o4"))
 
 
-def anthropic_to_openai(req: dict[str, Any], model_map: dict[str, str] | None = None) -> dict[str, Any]:
+def anthropic_to_openai(
+    req: dict[str, Any],
+    model_map: dict[str, str] | None = None,
+    extra_store: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     """Translate an Anthropic /v1/messages request into an OpenAI /v1/chat/completions payload."""
     model_map = model_map or {}
     req_model = str(req.get("model") or "")
@@ -107,16 +111,18 @@ def anthropic_to_openai(req: dict[str, Any], model_map: dict[str, str] | None = 
                 if btype == "text":
                     text_parts.append(blk.get("text", ""))
                 elif btype == "tool_use":
-                    tool_calls.append(
-                        {
-                            "id": blk.get("id") or f"call_{uuid.uuid4().hex[:12]}",
-                            "type": "function",
-                            "function": {
-                                "name": blk.get("name", ""),
-                                "arguments": json.dumps(blk.get("input") or {}),
-                            },
-                        }
-                    )
+                    tc_id = blk.get("id") or f"call_{uuid.uuid4().hex[:12]}"
+                    tc_entry: dict[str, Any] = {
+                        "id": tc_id,
+                        "type": "function",
+                        "function": {
+                            "name": blk.get("name", ""),
+                            "arguments": json.dumps(blk.get("input") or {}),
+                        },
+                    }
+                    if extra_store and tc_id in extra_store:
+                        tc_entry["extra_content"] = extra_store[tc_id]
+                    tool_calls.append(tc_entry)
             out_msg: dict[str, Any] = {"role": "assistant"}
             if text_parts:
                 out_msg["content"] = "\n".join(text_parts)
@@ -179,7 +185,11 @@ def anthropic_to_openai(req: dict[str, Any], model_map: dict[str, str] | None = 
     return payload
 
 
-def openai_to_anthropic(resp: dict[str, Any], requested_model: str) -> dict[str, Any]:
+def openai_to_anthropic(
+    resp: dict[str, Any],
+    requested_model: str,
+    extra_store: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     """Translate an OpenAI /v1/chat/completions JSON response into Anthropic Messages JSON."""
     choice = (resp.get("choices") or [{}])[0]
     msg = choice.get("message") or {}
@@ -197,10 +207,13 @@ def openai_to_anthropic(resp: dict[str, Any], requested_model: str) -> dict[str,
             parsed = json.loads(raw_args) if isinstance(raw_args, str) else raw_args
         except json.JSONDecodeError:
             parsed = {"_raw": raw_args}
+        tc_id = tc.get("id") or f"toolu_{uuid.uuid4().hex[:12]}"
+        if extra_store is not None and tc.get("extra_content") is not None:
+            extra_store[tc_id] = tc["extra_content"]
         blocks.append(
             {
                 "type": "tool_use",
-                "id": tc.get("id") or f"toolu_{uuid.uuid4().hex[:12]}",
+                "id": tc_id,
                 "name": fn.get("name", ""),
                 "input": parsed if isinstance(parsed, dict) else {"value": parsed},
             }
@@ -224,13 +237,15 @@ def openai_to_anthropic(resp: dict[str, Any], requested_model: str) -> dict[str,
     pt_details = usage_in.get("prompt_tokens_details")
     if isinstance(pt_details, dict) and pt_details.get("cached_tokens") is not None:
         usage_out["cache_read_input_tokens"] = int(pt_details.get("cached_tokens") or 0)
+    has_tool_use = any(b.get("type") == "tool_use" for b in blocks)
+    stop_reason = "tool_use" if has_tool_use else stop_map.get(finish, "end_turn")
     return {
         "id": resp.get("id") or f"msg_{uuid.uuid4().hex[:16]}",
         "type": "message",
         "role": "assistant",
         "model": requested_model or resp.get("model") or "unknown",
         "content": blocks,
-        "stop_reason": stop_map.get(finish, "end_turn"),
+        "stop_reason": stop_reason,
         "stop_sequence": None,
         "usage": usage_out,
     }
@@ -320,6 +335,9 @@ def list_models(upstream: str, api_key_env: str = "NEBIUS_API_KEY", api_key_file
 
 
 def _make_handler(endpoint: str, api_key: str, model_map: dict[str, str], quiet: bool = False):
+    extra_store: dict[str, Any] = {}
+    extra_lock = threading.Lock()
+
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, fmt: str, *args: Any) -> None:
             if not quiet:
@@ -357,7 +375,9 @@ def _make_handler(endpoint: str, api_key: str, model_map: dict[str, str], quiet:
                 self._send_json(404, {"error": {"type": "not_found_error", "message": self.path}})
                 return
 
-            payload = anthropic_to_openai(req, model_map)
+            with extra_lock:
+                extra_snapshot = dict(extra_store)
+            payload = anthropic_to_openai(req, model_map, extra_store=extra_snapshot)
             upstream_req = urllib.request.Request(
                 endpoint,
                 data=json.dumps(payload).encode("utf-8"),
@@ -379,7 +399,8 @@ def _make_handler(endpoint: str, api_key: str, model_map: dict[str, str], quiet:
                 self._send_json(502, {"type": "error", "error": {"type": "api_error", "message": str(e)[:300]}})
                 return
 
-            anth = openai_to_anthropic(up_json, str(req.get("model") or payload["model"]))
+            with extra_lock:
+                anth = openai_to_anthropic(up_json, str(req.get("model") or payload["model"]), extra_store=extra_store)
             if req.get("stream"):
                 sse = encode_anthropic_sse(anth)
                 self.send_response(200)
@@ -527,7 +548,43 @@ def selftest() -> int:
     assert "max_tokens" not in oai_gpt
     assert "stop" not in oai_gpt
 
-    print("nebius_relay selftest: 6/6 ok")
+    # 7. Gemini extra_content (thought_signature) capture & replay + tool_use stop_reason guard
+    extra_sig = {"google": {"thought_signature": "sig_test_123"}}
+    oai_gem = {
+        "choices": [
+            {
+                "finish_reason": "stop",
+                "message": {
+                    "role": "assistant",
+                    "content": None,
+                    "tool_calls": [
+                        {
+                            "id": "call_sig_1",
+                            "type": "function",
+                            "function": {"name": "Bash", "arguments": '{"command": "pwd"}'},
+                            "extra_content": extra_sig,
+                        }
+                    ],
+                },
+            }
+        ],
+        "usage": {"prompt_tokens": 50, "completion_tokens": 20},
+    }
+    store: dict[str, Any] = {}
+    anth_gem = openai_to_anthropic(oai_gem, "gemini-3.8-flash", extra_store=store)
+    assert anth_gem["stop_reason"] == "tool_use"
+    assert store.get("call_sig_1") == extra_sig
+    replay_req = {
+        "model": "gemini-3.8-flash",
+        "messages": [
+            {"role": "assistant", "content": anth_gem["content"]},
+            {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "call_sig_1", "content": "/work/repo"}]},
+        ],
+    }
+    oai_replay = anthropic_to_openai(replay_req, model_map={"*": "gemini-3.8-flash"}, extra_store=store)
+    assert oai_replay["messages"][0]["tool_calls"][0].get("extra_content") == extra_sig
+
+    print("nebius_relay selftest: 7/7 ok")
     return 0
 
 

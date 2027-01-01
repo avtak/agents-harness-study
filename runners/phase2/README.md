@@ -18,7 +18,7 @@ Zero-PII benchmark runners for Study 2 (`synthetic-divan`), Experiment 2A + C1, 
 ## Environment Variables
 
 - `CLAUDE_BIN`: path to Claude Code CLI binary (falls back to `shutil.which("claude")`, then `~/.local/bin/claude`).
-- `HF_TOKEN`, `NEBIUS_API_KEY`, `MARITIME_LLM_TOKEN`: API keys (kept strictly outside `bwrap`).
+- `HF_TOKEN`, `NEBIUS_API_KEY`, `MARITIME_LLM_TOKEN`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`: API keys (kept strictly outside `bwrap`).
 - `BANNED_PII_FILE`: optional newline-separated file of local plaintext tokens to check in `build_synthetic.py --verify`.
 
 ## Offline Verification & Bundle Replay

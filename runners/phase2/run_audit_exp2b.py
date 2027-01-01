@@ -382,35 +382,67 @@ def parse_audit_verdict(raw_text: str) -> tuple[str, str]:
     return "UNCLEAR", txt[:200]
 
 
-def _call_auditor(upstream: str, api_key: str, model: str, prompt: str, timeout_s: int = 120, max_tokens: int = 4096) -> tuple[str, dict[str, Any]]:
-    url = upstream.rstrip("/") + "/chat/completions"
-    payload = json.dumps(
-        {
-            "model": model,
-            "temperature": 0,
-            "max_tokens": max_tokens,
-            "messages": [{"role": "user", "content": prompt}],
+def _call_auditor(
+    upstream: str,
+    api_key: str,
+    model: str,
+    prompt: str,
+    timeout_s: int = 120,
+    max_tokens: int = 4096,
+    provider: str = "hf",
+) -> tuple[str, dict[str, Any]]:
+    if provider == "anthropic":
+        url = (upstream.rstrip("/") + "/messages") if upstream else "https://api.anthropic.com/v1/messages"
+        payload = json.dumps(
+            {
+                "model": model,
+                "max_tokens": max_tokens,
+                "messages": [{"role": "user", "content": prompt}],
+            }
+        ).encode("utf-8")
+        headers = {
+            "x-api-key": api_key,
+            "anthropic-version": "2023-06-01",
+            "Content-Type": "application/json",
+            "User-Agent": "divan-exp2b/1.0",
         }
-    ).encode("utf-8")
-    req = urllib.request.Request(
-        url,
-        data=payload,
-        headers={
+    else:
+        url = upstream.rstrip("/") + "/chat/completions"
+        payload = json.dumps(
+            {
+                "model": model,
+                "temperature": 0,
+                "max_tokens": max_tokens,
+                "messages": [{"role": "user", "content": prompt}],
+            }
+        ).encode("utf-8")
+        headers = {
             "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json",
             "User-Agent": "divan-exp2b/1.0",
-        },
-        method="POST",
-    )
+        }
+    req = urllib.request.Request(url, data=payload, headers=headers, method="POST")
     last_err = ""
     for attempt in range(2):
         try:
             with urllib.request.urlopen(req, timeout=timeout_s) as r:
                 data = json.loads(r.read().decode("utf-8"))
-            msg = ((data.get("choices") or [{}])[0]).get("message") or {}
-            content = str(msg.get("content") or "")
+            if provider == "anthropic":
+                content = "".join(
+                    str(blk.get("text") or "")
+                    for blk in (data.get("content") or [])
+                    if isinstance(blk, dict) and blk.get("type") == "text"
+                )
+            else:
+                msg = ((data.get("choices") or [{}])[0]).get("message") or {}
+                content = str(msg.get("content") or "")
             return content, (data.get("usage") or {})
-        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, OSError) as e:
+        except urllib.error.HTTPError as e:
+            err_body = e.read().decode("utf-8", errors="replace")[:200]
+            last_err = f"HTTP {e.code}: {err_body}"
+            if attempt == 0:
+                time.sleep(2)
+        except (urllib.error.URLError, TimeoutError, OSError) as e:
             last_err = str(e)[:240]
             if attempt == 0:
                 time.sleep(2)
@@ -554,7 +586,8 @@ def main() -> int:
     ap.add_argument("workdir", nargs="?")
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--summary", action="store_true")
-    ap.add_argument("--provider", choices=("hf", "nebius"), default="hf")
+    ap.add_argument("--provider", choices=("hf", "nebius", "gemini", "anthropic"), default="hf")
+    ap.add_argument("--auditor", action="append", default=[], help="Custom TAG=MODEL auditor (repeatable).")
     ap.add_argument("--upstream", default="")
     ap.add_argument("--api-key-env", default="")
     ap.add_argument("--api-key-file", default="")
@@ -604,11 +637,28 @@ def main() -> int:
     if args.summary:
         return summary(work)
 
-    upstream = args.upstream or ("https://router.huggingface.co/v1" if args.provider == "hf" else "https://api.tokenfactory.nebius.com/v1")
-    key_env = args.api_key_env or ("HF_TOKEN" if args.provider == "hf" else "NEBIUS_API_KEY")
+    provider_defaults = {
+        "hf": ("https://router.huggingface.co/v1", "HF_TOKEN"),
+        "nebius": ("https://api.tokenfactory.nebius.com/v1", "NEBIUS_API_KEY"),
+        "gemini": ("https://generativelanguage.googleapis.com/v1beta/openai", "GEMINI_API_KEY"),
+        "anthropic": ("https://api.anthropic.com/v1", "ANTHROPIC_API_KEY"),
+    }
+    def_up, def_env = provider_defaults[args.provider]
+    upstream = args.upstream or def_up
+    key_env = args.api_key_env or def_env
     api_key = relay.resolve_api_key(key_env, args.api_key_file or None)
     if not api_key:
         raise SystemExit(f"STOP: no key found (env={key_env!r}, file={args.api_key_file!r}).")
+
+    if args.auditor:
+        auditors_list: list[tuple[str, str]] = []
+        for spec in args.auditor:
+            if "=" not in spec:
+                raise SystemExit(f"STOP: expected TAG=MODEL in --auditor, got {spec!r}")
+            t, m = spec.split("=", 1)
+            auditors_list.append((t.strip(), m.strip()))
+    else:
+        auditors_list = list(DEFAULT_AUDITORS)
 
     mf_p = work / "manifest.jsonl"
     if mf_p.is_file():
@@ -637,7 +687,7 @@ def main() -> int:
 
     calls = 0
     consec_err = 0
-    for aud_tag, aud_model in DEFAULT_AUDITORS:
+    for aud_tag, aud_model in auditors_list:
         print(f"=== [Exp 2B] Auditor: {aud_tag} ({aud_model}) ===", flush=True)
         for entry in manifest:
             key = (entry["trace_id"], aud_tag)
@@ -652,7 +702,7 @@ def main() -> int:
             tpath = _resolve_bundle_path(entry["trace_path"], manifest_path=(Path(args.manifest) if args.manifest else mf_p)) if entry.get("trace_path") else None
             prompt = build_audit_prompt(src_row, tpath, mode=args.mode)
             t0 = time.monotonic()
-            raw, usage = _call_auditor(upstream, api_key, aud_model, prompt, timeout_s=args.timeout, max_tokens=args.max_tokens)
+            raw, usage = _call_auditor(upstream, api_key, aud_model, prompt, timeout_s=args.timeout, max_tokens=args.max_tokens, provider=args.provider)
             wall_s = round(time.monotonic() - t0, 2)
             pred, ev_txt = parse_audit_verdict(raw)
             if ev_txt.startswith("ERROR:"):

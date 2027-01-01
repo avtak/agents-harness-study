@@ -168,7 +168,7 @@ def _bwrap_cmd(clone_dir: Path, home_dir: Path, relay_port: int | None, inner_cm
 def _outer_wrap(cmd: list[str]) -> list[str]:
     return [
         "systemd-run", "--user", "--scope", "-q",
-        "-p", "MemoryMax=1G", "nice", "-n", "19",
+        "-p", "MemoryMax=2G", "nice", "-n", "19",
     ] + cmd
 
 

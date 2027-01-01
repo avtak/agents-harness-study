@@ -55,13 +55,13 @@ Finally, our experimental and reporting protocol follows classic SE experimentat
 \citet{xue2026contextrot} & White-box skill rot (arXiv) & No & -- & -- & No & Obs. & -- & -- / -- \\
 \citet{jiang2025codejudgebench} & Code LLM-judge (ACL '26) & No & -- & -- & No & No & -- & Yes / -- \\
 \midrule
-\textbf{This study} & \textbf{3 benchmarks (OSF+)} & \textbf{Yes (+N)} & \textbf{Yes (4 Claude)} & \textbf{Yes (6 ext.)$^{c}$} & \textbf{Yes (loop)} & \textbf{Yes (D0/20/40)} & \textbf{Yes (2 MIT)} & \textbf{Yes / Partial$^{d}$} \\
+\textbf{This study} & \textbf{3 benchmarks (OSF+)} & \textbf{Yes (+N)} & \textbf{Yes (4 Claude)} & \textbf{Yes (8 ext.)$^{c}$} & \textbf{Yes (loop)} & \textbf{Yes (D0/20/40)} & \textbf{Yes (2 MIT)} & \textbf{Yes / Partial$^{d}$} \\
 \bottomrule
 \end{tabular}%
 }
 \vspace{2pt}
 \begin{flushleft}
 \footnotesize
-$^{a}$Tests rule presence/absence on incident and transfer tasks across two vendors without a prose-only vs.\ linter decomposition. $^{b}$Reports judge--kernel discrepancies in $6/89$ compliant runs; primary outcomes in our study use deterministic AST, git, and linter graders exclusively, with LLM auditing isolated in Study~2d. $^{c}$Five open-weight models plus proprietary OpenAI \texttt{gpt-5.4-mini}. $^{d}$Study~1 and Phase~2 base plan are OSF pre-registered; Upgrades~2--3, Study~3, three-cell Experiment~2B (+ diagnostic), and internal-audit controls are post-freeze exploratory extensions (Table~\ref{tab:deviations}).
+$^{a}$Tests rule presence/absence on incident and transfer tasks across two vendors without a prose-only vs.\ linter decomposition. $^{b}$Reports judge--kernel discrepancies in $6/89$ compliant runs; primary outcomes in our study use deterministic AST, git, and linter graders exclusively, with LLM auditing isolated in Study~2d. $^{c}$Five open-weight models, proprietary OpenAI \texttt{gpt-5.4-mini}, and two Google Gemini~4 models (\texttt{gemini-4-helium}, \texttt{gemini-4-neon}). $^{d}$Study~1 and Phase~2 base plan are OSF pre-registered; Upgrades~2--3, Study~3, three-cell Experiment~2B (+ diagnostic), and internal-audit controls are post-freeze exploratory extensions (Table~\ref{tab:deviations}).
 \end{flushleft}
 \end{table}

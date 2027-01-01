@@ -33,7 +33,7 @@ Every clone collapses into one orphan commit (`Initial repository snapshot`) so 
 - `UV_BIN`: path to `uv` (defaults to `shutil.which("uv")` or `~/.local/bin/uv`).
 - `UV_PY_DIR`: path to managed uv Python directory (defaults to `~/.local/share/uv/python`).
 - `PNPM_DIR` / `PNPM_BIN`: paths to `pnpm` installation (defaults to `~/.local/lib/node_modules/pnpm` and `~/.local/bin/pnpm`).
-- `NEBIUS_API_KEY`, `HF_TOKEN`, `MARITIME_LLM_TOKEN`: API keys (never mounted inside `bwrap`).
+- `NEBIUS_API_KEY`, `HF_TOKEN`, `MARITIME_LLM_TOKEN`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`: API keys (never mounted inside `bwrap`).
 
 ## Verification & Example Batch Commands
 

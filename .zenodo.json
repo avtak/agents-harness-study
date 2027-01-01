@@ -1,7 +1,7 @@
 {
   "title": "Which AGENTS.md Rules Do AI Coding Agents Follow? A Causal Study of Model Upgrades, Enforcement, Bloat, and Auditing (Replication Package)",
   "upload_type": "software",
-  "description": "Zero-PII replication package, pure-stdlib statistical analysis suite (analysis/stats_all.py), sandboxed benchmark runners, rewritten 180-trace Experiment 2B manifest with 180 scrubbed gzipped session traces, and 39-page Springer sn-jnl manuscript covering 4,185 sandboxed ablation runs across ten models and 2,160 audit calls. Study 1 raw private traces are withheld; aggregate counts, CIs, p/q-values, boolean mechanism flags, and manual negative_claim counts are provided in data/study1_aggregates.json.",
+  "description": "Zero-PII replication package, pure-stdlib statistical analysis suite (analysis/stats_all.py), sandboxed benchmark runners, rewritten 180-trace Experiment 2B manifest with 180 scrubbed gzipped session traces, and 41-page Springer sn-jnl manuscript covering 4,887 sandboxed ablation runs across twelve models and four ecosystems plus 2,520 audit calls. Study 1 raw private traces are withheld; aggregate counts, CIs, p/q-values, boolean mechanism flags, and manual negative_claim counts are provided in data/study1_aggregates.json.",
   "creators": [
     {
       "name": "Aliabadi, Hassan Hassanzadeh",

@@ -49,7 +49,7 @@ pdflatex -interaction=nonstopmode main.tex
 | Path | Contents |
 |---|---|
 | `analysis/stats_all.py` | Pure-stdlib statistical suite, LaTeX table writer, and vector PDF figure generator |
-| `analysis/summary_metrics.json` | Recomputed aggregate results across all 4,185 agent runs and 2,160 audit calls |
+| `analysis/summary_metrics.json` | Recomputed aggregate results across all 4,887 agent runs (12 models, 4 ecosystems) and 2,520 audit calls |
 | `data/` | Zero-PII JSONL results (Study 2, bridge, Upgrades 2–3, Exp 2B, Study 3), rewritten `exp2b_manifest.jsonl`, 180 gzipped Exp 2B traces (`data/exp2b/traces/*.jsonl.gz`), `exp2b_adjudication.json`, and aggregate-only `study1_aggregates.json` |
 | `docs/PREREGISTRATION.md` | Frozen OSF pre-registration text |
 | `paper/` | Springer `sn-jnl` manuscript (`main.tex`, `sections/`, `tables/`, `figures/`, `refs.bib`, `main.pdf`) |
@@ -64,7 +64,7 @@ All Study 2, Upgrade 2–3, Experiment 2B, and Study 3 benchmarks run exclusivel
 
 ## Running Benchmarks (Optional; Requires API Keys & Linux `bwrap`)
 
-See `runners/phase2/README.md` and `runners/phase3/README.md` for offline selftests, sandbox probes, fixture checkout steps, and environment variables (`HF_TOKEN`, `NEBIUS_API_KEY`, `MARITIME_LLM_TOKEN`, `CLAUDE_BIN`, `UV_BIN`, `PNPM_DIR`).
+See `runners/phase2/README.md` and `runners/phase3/README.md` for offline selftests, sandbox probes, fixture checkout steps, and environment variables (`HF_TOKEN`, `NEBIUS_API_KEY`, `MARITIME_LLM_TOKEN`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `CLAUDE_BIN`, `UV_BIN`, `PNPM_DIR`).
 
 ## License
 

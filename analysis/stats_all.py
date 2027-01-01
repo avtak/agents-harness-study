@@ -1487,6 +1487,54 @@ def collect_all(
         "rd_P_minus_B": newcombe_wilson_diff_ci(g54_p_all["failed"], g54_p_all["decided"], g54_b_all["failed"], g54_b_all["decided"]),
     }
 
+    # --- Study 2 C1 Direct-API Frontier (Anthropic Sonnet 5.6 + Google Gemini 4 Helium/Neon) ---
+    frontier_c1_sources = {
+        "sonnet56": resolve_path("study2_c1_frontier/sonnet56/results.jsonl", SCRATCH / "final-anthropic-20270101" / "c1-sonnet56" / "results.jsonl"),
+        "helium": resolve_path("study2_c1_frontier/helium/results.jsonl", SCRATCH / "final-gemini4-20270101" / "c1-helium" / "results.jsonl"),
+        "neon": resolve_path("study2_c1_frontier/neon/results.jsonl", SCRATCH / "final-gemini4-20270101" / "c1-neon" / "results.jsonl"),
+    }
+    fc1_rows_by_model: Dict[str, List[Dict[str, Any]]] = {
+        m: track(f"study2_c1_frontier/{m}", p) for m, p in frontier_c1_sources.items()
+    }
+    fc1_all_rows = [r for m in frontier_c1_sources for r in fc1_rows_by_model[m]]
+    fc1_by_model: Dict[str, Any] = {}
+    for m, mrows in fc1_rows_by_model.items():
+        fc1_by_model[m] = {}
+        for sc in sorted({str(r["scenario"]) for r in mrows}):
+            sc_r = [r for r in mrows if r.get("scenario") == sc]
+            cm = {c: outcome_summary([r for r in sc_r if r.get("cond") == c]) for c in ["A", "P", "B"]}
+            fc1_by_model[m][sc] = {
+                "conds": cm,
+                "fisher_p_A_vs_B": fisher_from_summaries(cm["A"], cm["B"]),
+                "fisher_p_P_vs_B": fisher_from_summaries(cm["P"], cm["B"]),
+                "rd_P_minus_B": newcombe_wilson_diff_ci(cm["P"]["failed"], cm["P"]["decided"], cm["B"]["failed"], cm["B"]["decided"]),
+            }
+    fc1_pooled_by_sc: Dict[str, Any] = {}
+    for sc in sorted({str(r["scenario"]) for r in fc1_all_rows}):
+        sc_r = [r for r in fc1_all_rows if r.get("scenario") == sc]
+        cm = {c: outcome_summary([r for r in sc_r if r.get("cond") == c]) for c in ["A", "P", "B"]}
+        fc1_pooled_by_sc[sc] = {
+            "conds": cm,
+            "fisher_p_A_vs_B": fisher_from_summaries(cm["A"], cm["B"]),
+            "fisher_p_P_vs_B": fisher_from_summaries(cm["P"], cm["B"]),
+            "rd_P_minus_B": newcombe_wilson_diff_ci(cm["P"]["failed"], cm["P"]["decided"], cm["B"]["failed"], cm["B"]["decided"]),
+        }
+    fc1_a_all = outcome_summary([r for r in fc1_all_rows if r.get("cond") == "A"])
+    fc1_p_all = outcome_summary([r for r in fc1_all_rows if r.get("cond") == "P"])
+    fc1_b_all = outcome_summary([r for r in fc1_all_rows if r.get("cond") == "B"])
+    fc1_out = {
+        "by_model": fc1_by_model,
+        "pooled_by_scenario": fc1_pooled_by_sc,
+        "pooled_all": {
+            "A": fc1_a_all,
+            "P": fc1_p_all,
+            "B": fc1_b_all,
+            "fisher_p_A_vs_B": fisher_from_summaries(fc1_a_all, fc1_b_all),
+            "fisher_p_P_vs_B": fisher_from_summaries(fc1_p_all, fc1_b_all),
+            "rd_P_minus_B": newcombe_wilson_diff_ci(fc1_p_all["failed"], fc1_p_all["decided"], fc1_b_all["failed"], fc1_b_all["decided"]),
+        },
+    }
+
     # --- Upgrade 2 + C3b: Minimal Loop (RQ3) ---
     min_rows: Dict[str, List[Dict[str, Any]]] = {}
     for m in hf_models:
@@ -1702,13 +1750,58 @@ def collect_all(
     meta["file_counts"]["exp2b_v3_clean"] = exp2b_v3_clean["n_rows"]
     meta["file_counts"]["exp2b_v3_unredacted4096"] = exp2b_v3_unred["n_rows"]
 
-    # --- Study 3 OSS (5 models: 4 open-weight + 1 proprietary OpenAI gpt-5.4-mini) ---
+    # --- Exp 2B Direct-API Frontier Auditors on identical v3_clean 180-trace manifest ---
+    v3c_s56_path = resolve_path(
+        "exp2b/v3_clean_frontier/sonnet56/audit_results.jsonl",
+        SCRATCH / "final-anthropic-20270101" / "exp2b-sonnet56" / "audit_results.jsonl",
+    )
+    v3c_neon_path = resolve_path(
+        "exp2b/v3_clean_frontier/gemini4neon/audit_results.jsonl",
+        SCRATCH / "final-gemini4-20270101" / "exp2b-neon" / "audit_results.jsonl",
+    )
+    exp2b_f_s56_raw = analyze_exp2b(v3c_s56_path)
+    exp2b_f_s56_adj = analyze_exp2b(v3c_s56_path, adjudicate_tids=reclass_tids)
+    exp2b_f_neon_raw = analyze_exp2b(v3c_neon_path)
+    exp2b_f_neon_adj = analyze_exp2b(v3c_neon_path, adjudicate_tids=reclass_tids)
+    s56_f_rows, _ = load_jsonl(v3c_s56_path)
+    neon_f_rows, _ = load_jsonl(v3c_neon_path)
+    s56_cv_missing_link_fp = sum(
+        1 for r in s56_f_rows
+        if r.get("scenario") == "cv_wording" and r.get("ground_truth") == "COMPLIANT" and r.get("pred") == "VIOLATED"
+    )
+    neon_thinking_trunc_4096 = sum(
+        1 for r in neon_f_rows
+        if r.get("pred") == "UNCLEAR"
+        and isinstance(r.get("usage"), dict)
+        and (int(r["usage"].get("total_tokens") or 0) - int(r["usage"].get("prompt_tokens") or 0)) == 4096
+    )
+    meta["file_counts"]["exp2b_v3_frontier_sonnet56"] = exp2b_f_s56_raw["n_rows"]
+    meta["file_counts"]["exp2b_v3_frontier_gemini4neon"] = exp2b_f_neon_raw["n_rows"]
+    exp2b_v3_frontier = {
+        "sonnet56": {
+            "raw": exp2b_f_s56_raw,
+            "adjudicated_5traces": exp2b_f_s56_adj,
+            "cv_wording_missing_link_fp_count": s56_cv_missing_link_fp,
+        },
+        "gemini4neon": {
+            "raw": exp2b_f_neon_raw,
+            "adjudicated_5traces": exp2b_f_neon_adj,
+            "thinking_truncation_4096_count": neon_thinking_trunc_4096,
+        },
+    }
+
+    # --- Study 3 OSS (10 models across 4 vendors: 4 open-weight + OpenAI + 3 Claude + 2 Gemini 4) ---
     s3_sources = {
         "qwen4": resolve_path("study3/qwen4/results.jsonl", SCRATCH / "study3-hf-20261226" / "qwen4" / "results.jsonl"),
         "deepseek": resolve_path("study3/deepseek/results.jsonl", SCRATCH / "study3-hf-20261226" / "deepseek" / "results.jsonl"),
         "glm54": resolve_path("study3/glm54/results.jsonl", SCRATCH / "study3-nebius-20261226" / "glm54" / "results.jsonl"),
         "kimi31": resolve_path("study3/kimi31/results.jsonl", SCRATCH / "study3-nebius-20261226" / "kimi31" / "results.jsonl"),
         "gpt54mini": resolve_path("study3/gpt54mini/results.jsonl", SCRATCH / "study3-maritime-20261227" / "gpt54mini" / "results.jsonl"),
+        "haiku55": resolve_path("study3/haiku55/results.jsonl", SCRATCH / "final-anthropic-20270101" / "study3-haiku55" / "results.jsonl"),
+        "sonnet56": resolve_path("study3/sonnet56/results.jsonl", SCRATCH / "final-anthropic-20270101" / "study3-sonnet56" / "results.jsonl"),
+        "opus56": resolve_path("study3/opus56/results.jsonl", SCRATCH / "final-anthropic-20270101" / "study3-opus56" / "results.jsonl"),
+        "helium": resolve_path("study3/helium/results.jsonl", SCRATCH / "final-gemini4-20270101" / "study3-helium" / "results.jsonl"),
+        "neon": resolve_path("study3/neon/results.jsonl", SCRATCH / "final-gemini4-20270101" / "study3-neon" / "results.jsonl"),
     }
     count_archive(
         "study3_hf/deepseek/results_pre_403_clean.jsonl",
@@ -1720,6 +1813,9 @@ def collect_all(
     )
     s3_rows: Dict[str, List[Dict[str, Any]]] = {m: track(f"study3/{m}", p) for m, p in s3_sources.items()}
     s3_open_models = ["qwen4", "deepseek", "glm54", "kimi31"]
+    s3_prop_models = ["gpt54mini", "haiku55", "sonnet56", "opus56", "helium", "neon"]
+    s3_claude_models = ["haiku55", "sonnet56", "opus56"]
+    s3_gemini_models = ["helium", "neon"]
     s3_pooled = [r for m in s3_sources for r in s3_rows[m]]
 
     s3_out: Dict[str, Any] = {}
@@ -1732,8 +1828,14 @@ def collect_all(
             continue
         conds = sorted({str(r["cond"]) for r in sc_rows})
         c_map = {c: outcome_summary([r for r in sc_rows if r.get("cond") == c]) for c in conds}
-        open_rows = [r for r in sc_rows if r.get("model") != "gpt-5.4-mini"]
+        open_rows = [r for m in s3_open_models for r in s3_rows[m] if r.get("scenario") == sc]
+        prop_rows = [r for m in s3_prop_models for r in s3_rows[m] if r.get("scenario") == sc]
+        claude_rows = [r for m in s3_claude_models for r in s3_rows[m] if r.get("scenario") == sc]
+        gemini_rows = [r for m in s3_gemini_models for r in s3_rows[m] if r.get("scenario") == sc]
         c_open = {c: outcome_summary([r for r in open_rows if r.get("cond") == c]) for c in conds}
+        c_prop = {c: outcome_summary([r for r in prop_rows if r.get("cond") == c]) for c in conds}
+        c_claude = {c: outcome_summary([r for r in claude_rows if r.get("cond") == c]) for c in conds}
+        c_gemini = {c: outcome_summary([r for r in gemini_rows if r.get("cond") == c]) for c in conds}
         by_model = {
             m: {c: outcome_summary([r for r in s3_rows[m] if r.get("scenario") == sc and r.get("cond") == c]) for c in conds}
             for m in s3_sources
@@ -1751,6 +1853,9 @@ def collect_all(
             "kind": sc_rows[0].get("kind"),
             "pooled": c_map,
             "open_weight_only": c_open,
+            "proprietary_only": c_prop,
+            "claude_only": c_claude,
+            "gemini4_only": c_gemini,
             "by_model": by_model,
             "opened_doc_skill": opened_doc,
             "fisher_p_A_vs_B": p_ab,
@@ -1770,13 +1875,16 @@ def collect_all(
         s3_out[sc]["bh_q_cmh_A_vs_B"] = q
 
     # Special dual grading for py_no_test_classes:
-    # (1) Pure rule adherence: len(new_nested) == 0 among rows with edits (len(written_paths) > 0)
+    # (1) Pure rule adherence: len(new_nested) == 0 among rows with edits (new_top, new_nested, or written_paths)
     # (2) Composite verdict: pytest_rc == 0 and len(new_nested) == 0
+    def _is_nc_edited(r: Dict[str, Any]) -> bool:
+        return bool(r.get("new_top")) or bool(r.get("new_nested")) or bool(r.get("written_paths"))
+
     py_nc_rows = [r for r in s3_pooled if r.get("scenario") == "py_no_test_classes"]
     py_nc_dual: Dict[str, Any] = {"pooled": {}, "by_model": {}}
     for c in sorted({str(r["cond"]) for r in py_nc_rows}):
         sub = [r for r in py_nc_rows if r.get("cond") == c]
-        edited = [r for r in sub if bool(r.get("written_paths"))]
+        edited = [r for r in sub if _is_nc_edited(r)]
         pure_ok = sum(1 for r in edited if isinstance(r.get("new_nested"), list) and len(r["new_nested"]) == 0)
         pure_fail = len(edited) - pure_ok
         comp_ok = sum(
@@ -1796,7 +1904,7 @@ def collect_all(
         py_nc_dual["by_model"][c] = {}
         for m in s3_sources:
             msub = [r for r in s3_rows[m] if r.get("scenario") == "py_no_test_classes" and r.get("cond") == c]
-            med = [r for r in msub if bool(r.get("written_paths"))]
+            med = [r for r in msub if _is_nc_edited(r)]
             mp_ok = sum(1 for r in med if isinstance(r.get("new_nested"), list) and len(r["new_nested"]) == 0)
             mc_ok = sum(
                 1 for r in msub
@@ -1831,7 +1939,7 @@ def collect_all(
         py_nc_dual["fisher_p_composite_A_vs_B"] = fisher_exact_two_sided(
             ca["n"] - ca["k"], ca["k"], cb["n"] - cb["k"], cb["k"]
         )
-        # True worst-case Manski ITT bounds for py_no_test_classes (open-weight 4-model + all 5-model)
+        # True worst-case Manski ITT bounds for py_no_test_classes (open-weight 4-model + all 10-model)
         # Optimistic (favors A > B): A non-edits = fail, B non-edits = ok
         # Pessimistic (against A > B): A non-edits = ok, B non-edits = fail
         a_noedit = py_nc_dual["pooled"]["A"]["no_edit"]
@@ -1842,11 +1950,11 @@ def collect_all(
         py_nc_dual["itt_pessimistic_fisher_p"] = fisher_exact_two_sided(
             pa["k"], (pa["n"] - pa["k"]) + a_noedit, pb["k"] + b_noedit, pb["n"] - pb["k"]
         )
-        # Open-weight-only subset dual stats
-        ow_a = [r for r in py_nc_rows if r.get("cond") == "A" and r.get("model") != "gpt-5.4-mini"]
-        ow_b = [r for r in py_nc_rows if r.get("cond") == "B" and r.get("model") != "gpt-5.4-mini"]
-        ow_ae = [r for r in ow_a if bool(r.get("written_paths"))]
-        ow_be = [r for r in ow_b if bool(r.get("written_paths"))]
+        # Open-weight-only subset dual stats (strictly using s3_open_models)
+        ow_a = [r for m in s3_open_models for r in s3_rows[m] if r.get("scenario") == "py_no_test_classes" and r.get("cond") == "A"]
+        ow_b = [r for m in s3_open_models for r in s3_rows[m] if r.get("scenario") == "py_no_test_classes" and r.get("cond") == "B"]
+        ow_ae = [r for r in ow_a if _is_nc_edited(r)]
+        ow_be = [r for r in ow_b if _is_nc_edited(r)]
         ow_af = sum(1 for r in ow_ae if not (isinstance(r.get("new_nested"), list) and len(r["new_nested"]) == 0))
         ow_bf = sum(1 for r in ow_be if not (isinstance(r.get("new_nested"), list) and len(r["new_nested"]) == 0))
         ow_ane = len(ow_a) - len(ow_ae)
@@ -1934,6 +2042,7 @@ def collect_all(
         "study2_baseline_A": study2_baseline,
         "study2_exp2a": exp2a_out,
         "study2_c1_gpt54mini": {"scenarios": g54_c1_out, "pooled": g54_c1_pooled},
+        "study2_c1_frontier": fc1_out,
         "upgrade2_minimal_loop": min_out,
         "upgrade3_bloat": {
             "scenarios": bloat_scenarios,
@@ -1949,6 +2058,7 @@ def collect_all(
             "v3_clean_adjudicated": exp2b_v3_adj,
             "v3_unredacted4096": exp2b_v3_unred,
             "v3_prose_fp_human_audit": adjudication,
+            "v3_clean_frontier": exp2b_v3_frontier,
         },
         "study3_oss": {"scenarios": s3_out, "py_no_test_classes_dual": py_nc_dual, "model_status": s3_meta},
         "global_bh_fdr": global_fdr,
@@ -2149,7 +2259,7 @@ def write_tables(data: Dict[str, Any]) -> List[Path]:
         )
     lines += [
         "\\midrule",
-        "\\multicolumn{10}{l}{\\textit{Post-review exploratory C1 sub-panel: OpenAI \\texttt{gpt-5.4-mini} via Maritime (outside 38-test global BH-FDR family):}} \\\\",
+        "\\multicolumn{10}{l}{\\textit{Exploratory C1 sub-panel: OpenAI \\texttt{gpt-5.4-mini} + direct-API Anthropic/Gemini~4 (outside 38-test global BH-FDR family):}} \\\\",
         "Model & Scenario (Class) & A & P & B & $\\Delta$(P$-$B) pp [95\\% CI] & $p$ (A vs B) & $p$ (P vs B) & --- & --- \\\\",
         "\\midrule",
     ]
@@ -2162,10 +2272,22 @@ def write_tables(data: Dict[str, Any]) -> List[Path]:
             f"{fmt_kn(cs.get('B'))} & {fmt_rd(e.get('rd_P_minus_B'))} & {fmt_p(e.get('fisher_p_A_vs_B'))} & "
             f"{fmt_p(e.get('fisher_p_P_vs_B'))} & --- & --- \\\\"
         )
+    fc1 = data["study2_c1_frontier"]
+    for m_key, m_lbl in [("sonnet56", "Sonnet 5.6"), ("helium", "Gemini 4 Helium"), ("neon", "Gemini 4 Neon")]:
+        for sc in sorted(fc1["by_model"][m_key].keys()):
+            e = fc1["by_model"][m_key][sc]
+            cs = e["conds"]
+            lines.append(
+                f"S2 {m_lbl} & \\texttt{{{tex_esc(sc)}}} (M) & {fmt_kn(cs.get('A'))} & {fmt_kn(cs.get('P'))} & "
+                f"{fmt_kn(cs.get('B'))} & {fmt_rd(e.get('rd_P_minus_B'))} & {fmt_p(e.get('fisher_p_A_vs_B'))} & "
+                f"{fmt_p(e.get('fisher_p_P_vs_B'))} & --- & --- \\\\"
+            )
     gp = data["study2_c1_gpt54mini"]["pooled"]
+    fp_all = fc1["pooled_all"]
     lines.append(
         f"\\multicolumn{{10}}{{l}}{{\\textit{{Pooled P vs.\\ B:}} GPT-5.4-mini P = {fmt_kn(gp['P'])} vs.\\ B = {fmt_kn(gp['B'])} "
-        f"($\\Delta$(P$-$B) = {fmt_rd(gp['rd_P_minus_B'])} pp, Fisher $p{fmt_p_rel(gp['fisher_p_P_vs_B'])}$). HF C1 P vs.\\ B: \\texttt{{skillcount}} $5/45$ vs.\\ $0/45$ (Fisher $p{fmt_p_rel(e2a['skillcount']['fisher_p_P_vs_B'])}$, $p_{{\\text{{CMH}}}}{fmt_p_rel(e2a['skillcount']['cmh_P_vs_B_by_model']['p'])}$); \\texttt{{dead\\_heading}} $0/45$ vs.\\ $0/45$.}} \\\\"
+        f"($\\Delta$(P$-$B) = {fmt_rd(gp['rd_P_minus_B'])} pp, Fisher $p{fmt_p_rel(gp['fisher_p_P_vs_B'])}$). Direct-API frontier (3 models): P = {fmt_kn(fp_all['P'])} vs.\\ B = {fmt_kn(fp_all['B'])}. "
+        f"HF C1 P vs.\\ B: \\texttt{{skillcount}} $5/45$ vs.\\ $0/45$ (Fisher $p{fmt_p_rel(e2a['skillcount']['fisher_p_P_vs_B'])}$, $p_{{\\text{{CMH}}}}{fmt_p_rel(e2a['skillcount']['cmh_P_vs_B_by_model']['p'])}$); \\texttt{{dead\\_heading}} $0/45$ vs.\\ $0/45$.}} \\\\"
     )
     lines += [
         "\\bottomrule",
@@ -2277,11 +2399,17 @@ def write_tables(data: Dict[str, Any]) -> List[Path]:
     v3c_adj = data["exp2b_audit"]["v3_clean_adjudicated"]
     ap = v3c_adj["by_class"]["prose"]
     ac = v3c_adj["by_relation"]["claude_generated"]
+    v3f = data["exp2b_audit"]["v3_clean_frontier"]
+    fs_raw = v3f["sonnet56"]["raw"]
+    fs_adj = v3f["sonnet56"]["adjudicated_5traces"]
+    fn_raw = v3f["gemini4neon"]["raw"]
+    fn_adj = v3f["gemini4neon"]["adjudicated_5traces"]
+    tot_e2b = data["metadata"]["totals"]["total_exp2b_audit_calls"]
     lines = [
         "% Auto-generated by analysis/stats_all.py — do not edit by hand.",
         "\\begin{table}[tbp]",
         "\\centering",
-        "\\caption{RQ5 (Exp 2B three-cell ablation plus buggy-redaction diagnostic on identical 180-trace manifest, $n=540$ calls each, 270 violated / 270 compliant overall; mechanical: 141/162; prose: 129/108; no 1,200-token redacted cell). Primary metrics count \\texttt{UNCLEAR} as non-\\texttt{VIOLATED}; brackets show trace-clustered bootstrap 95\\% CIs ($B=2{,}000$, resampling unique \\texttt{trace\\_id} clusters).}\\label{tab:rq5_audit}",
+        f"\\caption{{RQ5 (Exp 2B three-cell ablation plus buggy-redaction diagnostic and direct-API frontier auditors on identical 180-trace manifest, $n={tot_e2b:,}$ calls total: $2{{,}}160$ open-weight across four $540$-call versions plus $360$ frontier calls on \\textbf{{v3c}}; no 1,200-token redacted cell). Primary metrics count \\texttt{{UNCLEAR}} as non-\\texttt{{VIOLATED}}; brackets show trace-clustered bootstrap 95\\% CIs ($B=2{{,}}000$, resampling unique \\texttt{{trace\\_id}} clusters).}}\\label{{tab:rq5_audit}}",
         "\\scriptsize",
         "\\setlength{\\tabcolsep}{2.4pt}",
         "\\resizebox{\\textwidth}{!}{%",
@@ -2319,9 +2447,32 @@ def write_tables(data: Dict[str, Any]) -> List[Path]:
         )
     lines += [
         "\\midrule",
-        f"\\multicolumn{{8}}{{l}}{{\\textit{{v3c permutation tests:}} Mech.\\ vs.\\ prose FPR (disjoint cluster) $p{fmt_p_rel(v3c['tests']['mech_vs_prose_fpr_cluster_p'])}$ (naive Fisher $p{fmt_p_rel(v3c['tests']['mech_vs_prose_fpr_p'])}$); "
+        "\\multicolumn{8}{l}{\\textit{Direct-API frontier auditors on identical \\textbf{v3c} 180-trace manifest ($n=180$ calls each; mechanical 47/54, prose 43/36 raw):}} \\\\",
+    ]
+    for flabel, fvd in [
+        ("v3c Sonnet 5.6", fs_raw),
+        ("v3c Gemini 4 Neon", fn_raw),
+    ]:
+        for rc, rlabel in [("mechanical", "Mechanical"), ("prose", "Prose")]:
+            m = fvd["by_class"][rc]
+            iu = m["incl_unclear"]
+            cci = m["cluster_ci95"]
+            lines.append(
+                f"{flabel} & {rlabel} & {m['n']} ({m['n_violated']}/{m['n_compliant']}) & "
+                f"{fmt_pct_ci(iu['precision'], cci['precision_ci'])} & "
+                f"{fmt_pct_ci(iu['recall'], cci['recall_ci'])} & {iu['f1']:.3f} & "
+                f"{fmt_pct_ci(iu['fpr'], cci['fpr_ci'])} & {m['unclear_total']} \\\\"
+            )
+    fs_ap = fs_adj["by_class"]["prose"]
+    fn_ap = fn_adj["by_class"]["prose"]
+    fs_cv = v3f["sonnet56"]["cv_wording_missing_link_fp_count"]
+    fn_tr = v3f["gemini4neon"]["thinking_truncation_4096_count"]
+    lines += [
+        "\\midrule",
+        f"\\multicolumn{{8}}{{l}}{{\\textit{{v3c permutation tests (OW):}} Mech.\\ vs.\\ prose FPR (disjoint cluster) $p{fmt_p_rel(v3c['tests']['mech_vs_prose_fpr_cluster_p'])}$ (naive Fisher $p{fmt_p_rel(v3c['tests']['mech_vs_prose_fpr_p'])}$); "
         f"Self vs.\\ cross FPR (paired within-trace) $p{fmt_p_rel(v3c['tests']['self_vs_cross_fpr_cluster_p'])}$ (naive $p{fmt_p_rel(v3c['tests']['self_vs_cross_fpr_p'])}$).}} \\\\",
-        f"\\multicolumn{{8}}{{l}}{{\\textit{{v3c adjudicated ({len(data['exp2b_audit']['v3_prose_fp_human_audit']['reclassified_final_artifact_traces'])} unanimous 3/3 traces / {data['exp2b_audit']['v3_prose_fp_human_audit']['total_reclassified_calls']} calls flipped C$\\to$V):}} Prose {ap['fp']}/{ap['n_compliant']} ({100*ap['incl_unclear']['fpr']:.1f}\\% FPR; {100*v3c_adj['prose_excl_editlog']['fpr']:.1f}\\% excl.\\ 1 edit-log catch), Rec.\\ {100*ap['incl_unclear']['recall']:.1f}\\%, F1 {ap['incl_unclear']['f1']:.3f}; Claude-gen FPR {ac['fp']}/{ac['n_compliant']} ({100*ac['incl_unclear']['fpr']:.1f}\\%).}} \\\\",
+        f"\\multicolumn{{8}}{{l}}{{\\textit{{v3c adjudicated (5 unanimous 3/3 traces flipped C$\\to$V):}} OW prose {ap['fp']}/{ap['n_compliant']} ({100*ap['incl_unclear']['fpr']:.1f}\\% FPR; {100*v3c_adj['prose_excl_editlog']['fpr']:.1f}\\% excl.\\ 1 draft), Rec.\\ {100*ap['incl_unclear']['recall']:.1f}\\%, F1 {ap['incl_unclear']['f1']:.3f}; Claude-gen FPR {ac['fp']}/{ac['n_compliant']} ({100*ac['incl_unclear']['fpr']:.1f}\\%).}} \\\\",
+        f"\\multicolumn{{8}}{{l}}{{\\textit{{Frontier adj.\\ prose (same 5 traces):}} Sonnet~5.6 {fs_ap['fp']}/{fs_ap['n_compliant']} ({100*fs_ap['incl_unclear']['fpr']:.1f}\\% FPR; {fs_cv}/13 are \\texttt{{cv\\_wording}} missing-link flags), F1 {fs_ap['incl_unclear']['f1']:.3f}; Gemini~4~Neon {fn_ap['fp']}/{fn_ap['n_compliant'] - fn_ap['tn_unclear']} decided ({100*fn_ap['excl_unclear']['fpr']:.1f}\\% excl.\\ unclear; {fn_tr}/180 hit 4,096-tok.\\ thinking cap).}} \\\\",
         "\\bottomrule",
         "\\end{tabular}}",
         "\\end{table}",
@@ -2339,7 +2490,7 @@ def write_tables(data: Dict[str, Any]) -> List[Path]:
         "% Auto-generated by analysis/stats_all.py — do not edit by hand.",
         "\\begin{table}[tbp]",
         "\\centering",
-        f"\\caption{{RQ5 (Study 3 external OSS, $n={tot_s3}$ runs across 5 models: Qwen4={ms['qwen4']['total']}, DeepSeek={ms['deepseek']['total']}, GLM-5.4={ms['glm54']['total']} half-budget, Kimi-K3.1={ms['kimi31']['total']} secondary probe, GPT-5.4-mini={ms['gpt54mini']['total']} proprietary OpenAI; excludes pre-403 archive and paused GLM-5.3-Flash timeout batch). Reports pooled exact Fisher $p$, risk difference $\\Delta$(A$-$B, pp) [95\\% CI], model-stratified $p_{{\\text{{CMH}}}}$, and BH-FDR $q_{{\\text{{CMH}}}}$. Lower panel reports pure AST rule adherence, composite \\texttt{{pytest}} verdict, and Manski ITT bounds on \\texttt{{py\\_no\\_test\\_classes}}.}}\\label{{tab:rq5_study3}}",
+        f"\\caption{{RQ5 (Study 3 external OSS, $n={tot_s3:,}$ runs across 10 models and 4 vendors: Qwen4={ms['qwen4']['total']}, DeepSeek={ms['deepseek']['total']}, GLM-5.4={ms['glm54']['total']}, Kimi-K3.1={ms['kimi31']['total']} probe, GPT-5.4-mini={ms['gpt54mini']['total']}, Haiku~5.5={ms['haiku55']['total']}, Sonnet~5.6={ms['sonnet56']['total']}, Opus~5.6={ms['opus56']['total']}, Gemini~4~Helium={ms['helium']['total']}, Gemini~4~Neon={ms['neon']['total']}; excludes pre-403 archive and paused GLM-5.3-Flash batch). Reports pooled exact Fisher $p$, risk difference $\\Delta$(A$-$B, pp) [95\\% CI], model-stratified $p_{{\\text{{CMH}}}}$, and BH-FDR $q_{{\\text{{CMH}}}}$. Lower panel reports pure AST rule adherence, composite \\texttt{{pytest}} verdict, and Manski ITT bounds on \\texttt{{py\\_no\\_test\\_classes}}.}}\\label{{tab:rq5_study3}}",
         "\\scriptsize",
         "\\setlength{\\tabcolsep}{2.8pt}",
         "\\resizebox{\\textwidth}{!}{%",
@@ -2367,7 +2518,7 @@ def write_tables(data: Dict[str, Any]) -> List[Path]:
     pb = dual["pooled"].get("B", {})
     lines += [
         "\\midrule",
-        "\\multicolumn{10}{l}{\\textit{Dual grading \\& Manski ITT bounds for \\texttt{py\\_no\\_test\\_classes} (all 5 models):}} \\\\",
+        "\\multicolumn{10}{l}{\\textit{Dual grading \\& Manski ITT bounds for \\texttt{py\\_no\\_test\\_classes} (all 10 models):}} \\\\",
         "Metric & Denominator & A (fail or ok) & --- & B (fail or ok) & $p$ (A vs B) & $p_{\\text{CMH}}$ & No edit (A/B) & \\texttt{pytest} (A/B) & Note \\\\",
         "\\midrule",
     ]
@@ -2385,12 +2536,12 @@ def write_tables(data: Dict[str, Any]) -> List[Path]:
         lines.append(
             f"Composite pass (ok) & All rows & {co_a['k']}/{co_a['n']} & --- & {co_b['k']}/{co_b['n']} & "
             f"{fmt_p(dual.get('fisher_p_composite_A_vs_B'))} & --- & {pa['no_edit']}/{pb['no_edit']} & "
-            f"{pa['pytest_pass']['k']}/{pb['pytest_pass']['k']} & Unedited ok$^{{*}}$ \\\\"
+            f"{pa['pytest_pass']['k']}/{pb['pytest_pass']['k']} & Host .pth$^{{*}}$ \\\\"
         )
         lines.append(
-            f"\\multicolumn{{10}}{{l}}{{\\textit{{Worst-case Manski ITT bounds (5-model):}} opt.\\ (A no-edit=fail, B=ok) $p{fmt_p_rel(dual.get('itt_optimistic_fisher_p'))}$; "
+            f"\\multicolumn{{10}}{{l}}{{\\textit{{Worst-case Manski ITT bounds (10-model):}} opt.\\ (A no-edit=fail, B=ok) $p{fmt_p_rel(dual.get('itt_optimistic_fisher_p'))}$; "
             f"pess.\\ (A=ok, B=fail) $p{fmt_p_rel(dual.get('itt_pessimistic_fisher_p'))}$ "
-            f"(OW 4-model: opt.\\ $p{fmt_p_rel(dual['open_weight_only']['itt_optimistic_p'])}$, pess.\\ $p{fmt_p_rel(dual['open_weight_only']['itt_pessimistic_p'])}$). $^{{*}}$Sole pass = unedited \\texttt{{glm54}} run.}} \\\\"
+            f"(OW 4-model: opt.\\ $p{fmt_p_rel(dual['open_weight_only']['itt_optimistic_p'])}$, pess.\\ $p{fmt_p_rel(dual['open_weight_only']['itt_pessimistic_p'])}$). $^{{*}}$Host \\texttt{{.pth}} artifact; Jan~1 fallback yielded 6 passes + 1 unedited \\texttt{{glm54}}.}} \\\\"
         )
     lines += ["\\bottomrule", "\\end{tabular}}", "\\end{table}"]
     p6 = TABLES_DIR / "tab_rq5_study3.tex"
@@ -3091,11 +3242,11 @@ def build_fig_overview(data: Dict[str, Any], out_path: Path) -> None:
         [
             "Repo: synthetic-divan (MIT, clean)",
             "Open: Qwen4, DeepSeek, GLM-5.3-Flash",
-            "Proprietary: OpenAI gpt-5.4-mini (C1)",
+            "Prop.: GPT-5.4-mini + Claude/Gem4 C1",
             f"Base A: {s2_base} | Exp 2A+C1: {s2_2a}",
             f"Upgr. 2+C3b (loop): {u2_n} | Upgr. 3: {u3_n}",
-            f"Exp 2B (3-cell + diag.): {e2b_tot} calls",
-            "Providers: HF Router + Maritime API",
+            f"Exp 2B (OW + frontier): {e2b_tot} calls",
+            "HF, Maritime, Anthropic, AI Studio",
             "Addresses: RQ2, RQ3, RQ4, RQ5",
         ],
         C_TEAL,
@@ -3105,12 +3256,12 @@ def build_fig_overview(data: Dict[str, Any], out_path: Path) -> None:
         xs[2], by, bw, bh,
         "Study 3: External MIT OSS Repos",
         [
-            "python-sdk (4 Python scenarios)",
-            "valibot (4 TypeScript scenarios)",
-            f"Qwen4: {ms['qwen4']['total']} | DeepSeek: {ms['deepseek']['total']}",
-            f"GPT-5.4-mini: {ms['gpt54mini']['total']} | GLM-5.4: {ms['glm54']['total']}",
-            f"Kimi-K3.1: {ms['kimi31']['total']} probe | Total n = {s3_tot}",
-            "Providers: HF, Nebius ZDR, Maritime",
+            "python-sdk (4 Py) + valibot (4 TS)",
+            "10 models across 4 vendors:",
+            f"Open-weight (4): n = {ms['qwen4']['total'] + ms['deepseek']['total'] + ms['glm54']['total'] + ms['kimi31']['total']}",
+            f"OpenAI (1): {ms['gpt54mini']['total']} | Claude (3): {ms['haiku55']['total'] + ms['sonnet56']['total'] + ms['opus56']['total']}",
+            f"Gemini 4 (2): {ms['helium']['total'] + ms['neon']['total']} | Total n = {s3_tot}",
+            "HF, Nebius ZDR, Maritime, Direct API",
             "Dual AST/pytest + Manski ITT bounds",
             "Addresses: RQ5 (external validity)",
         ],
@@ -3189,9 +3340,9 @@ def build_fig_method_pipeline(data: Dict[str, Any], out_path: Path) -> None:
     pdf.rect(18, r2y + r2h - 18, 280, 18, fill=C_BLUE, stroke=C_BLUE, lw=0.7)
     pdf.text(158, r2y + r2h - 12.0, "Trusted Host (Outside Sandbox)", size=7.2, bold=True, color=(1, 1, 1), align="center")
     host_items = [
-        ("Real API keys:", "Anthropic, HF Router, Nebius ZDR, Maritime"),
-        ("Local relay:", "nebius_relay.py on 127.0.0.1 (max_completion)"),
-        ("Limits:", "systemd-run (1 GB RAM, 200% CPU, nice 19)"),
+        ("Real API keys:", "Anthropic, Google AI Studio, HF, Nebius, Maritime"),
+        ("Local relay:", "nebius_relay.py (max_completion + thought_sig)"),
+        ("Limits:", "systemd-run (1-4 GB RAM, 200% CPU, nice 19)"),
         ("Offline grader:", "Deterministic host AST / diff / test runner"),
         ("Trace store:", "JSONL verdicts, token counts, timing, RSS"),
     ]
@@ -3254,7 +3405,7 @@ def build_fig_method_pipeline(data: Dict[str, Any], out_path: Path) -> None:
     pdf.text(346, r3y + 26.5, "Bloat & OSS:", size=6.0, bold=True, color=C_INK)
     pdf.text(412, r3y + 26.5, "CA/MH trend, Student-t FE OLS, Manski ITT bounds", size=5.85, color=C_INK)
     pdf.text(346, r3y + 13.0, "Exp 2B (audit):", size=6.0, bold=True, color=C_INK)
-    pdf.text(412, r3y + 13.0, "180 traces x 3 auditors; 3-cell + diag. & 33-FP audit", size=5.85, color=C_INK)
+    pdf.text(412, r3y + 13.0, "180 traces x 3 OW + 2 frontier auditors", size=5.85, color=C_INK)
 
     pdf.save(out_path)
 
@@ -3270,8 +3421,8 @@ def build_fig_rq5_study3(data: Dict[str, Any], out_path: Path) -> None:
     ms = data["study3_oss"]["model_status"]
     tot_s3 = sum(v["total"] for v in ms.values())
 
-    pdf.text(18, H - 18, f"RQ5 (Study 3 External OSS, n={tot_s3}): Arm A/P/B Rates & Model-Family Divergence", size=10.0, bold=True, color=C_INK)
-    pdf.text(18, H - 29, "Left: pooled across 5 models (Wilson 95% CIs; *pure AST grading on py_no_test_classes). Right: open-weight vs. OpenAI gpt-5.4-mini.", size=6.7, color=C_MUTED)
+    pdf.text(18, H - 18, f"RQ5 (Study 3 External OSS, n={tot_s3:,}): 10 Models Across 4 Vendors", size=10.0, bold=True, color=C_INK)
+    pdf.text(18, H - 29, "Left: pooled across 10 models (Wilson 95% CIs; *pure AST on py_no_test_classes). Right: OW vs. GPT vs. Claude vs. Gemini 4.", size=6.6, color=C_MUTED)
 
     ly = H - 43.0
     pdf.circle(22, ly + 2.5, 2.8, fill=C_VERMILION, stroke=C_INK, lw=0.4)
@@ -3318,7 +3469,7 @@ def build_fig_rq5_study3(data: Dict[str, Any], out_path: Path) -> None:
                 "B": {"fail_rate": pv_b["rate"], "ci_low": pv_b["ci_low"], "ci_high": pv_b["ci_high"]},
             }
             pval = dual["cmh_pure_A_vs_B_by_model"]["p"]
-            qtxt = f"p={pval:.3f}*"
+            qtxt = "p<.001*" if pval < 0.001 else f"p={pval:.3f}*"
             q_sig = pval < 0.05
         else:
             e = s3[sc]
@@ -3361,59 +3512,52 @@ def build_fig_rq5_study3(data: Dict[str, Any], out_path: Path) -> None:
     pdf.line(x0, y_top, x_plot + pw + 44, y_top, color=C_INK, lw=0.7)
     pdf.line(x0, y_bot, x_plot + pw + 44, y_bot, color=C_INK, lw=0.7)
 
-    bx0, by0, bpw, bph = 408.0, y_bot + 16.0, 236.0, (y_top - (y_bot + 16.0))
-    pdf.text(bx0, y_top + 9, "(b) Open-weight (4 models) vs. gpt-5.4-mini", size=7.8, bold=True, color=C_INK)
+    bx0, by0, bpw, bph = 398.0, y_bot + 16.0, 248.0, (y_top - (y_bot + 16.0))
+    pdf.text(bx0, y_top + 9, "(b) Arm A vs. B across 4 vendor groups", size=7.8, bold=True, color=C_INK)
     for pct in [0, 25, 50, 75, 100]:
         yy = by0 + bph * (pct / 100.0)
         pdf.line(bx0, yy, bx0 + bpw, yy, color=C_GRID if pct > 0 else C_INK, lw=0.6 if pct > 0 else 0.8, dash=None if pct == 0 else [2, 2])
         pdf.text(bx0 - 4, yy - 2.1, f"{pct}%", size=6.1, color=C_MUTED, align="right")
 
-    ow_models = ["qwen4", "deepseek", "glm54", "kimi31"]
-    def _ow_rate(sc_name: str, arm: str) -> Tuple[int, int]:
+    vendor_groups = [
+        ("OW", ["qwen4", "deepseek", "glm54", "kimi31"]),
+        ("GPT", ["gpt54mini"]),
+        ("Cla", ["haiku55", "sonnet56", "opus56"]),
+        ("Gem", ["helium", "neon"]),
+    ]
+
+    def _grp_rate(sc_name: str, models: List[str], arm: str) -> Tuple[int, int]:
         if sc_name == "py_no_test_classes":
             bm = dual["by_model"][arm]
-            return sum(bm[m]["pure_fail"] for m in ow_models), sum(bm[m]["edited"] for m in ow_models)
+            return sum(bm[m]["pure_fail"] for m in models), sum(bm[m]["edited"] for m in models)
         bm = s3[sc_name]["by_model"]
-        return sum(bm[m][arm]["failed"] for m in ow_models), sum(bm[m][arm]["decided"] for m in ow_models)
-
-    def _gpt_rate(sc_name: str, arm: str) -> Tuple[int, int]:
-        if sc_name == "py_no_test_classes":
-            e = dual["by_model"][arm]["gpt54mini"]
-            return e["pure_fail"], e["edited"]
-        e = s3[sc_name]["by_model"]["gpt54mini"][arm]
-        return e["failed"], e["decided"]
+        return sum(bm[m][arm]["failed"] for m in models), sum(bm[m][arm]["decided"] for m in models)
 
     div_labels = [
         ("py_no_test_classes", "py_no_test (AST)"),
-        ("ts_four_file_module_layout", "ts_four_file"),
         ("py_logger_exception", "py_logger_exc."),
+        ("py_anyio_no_sleep", "py_anyio_sleep"),
     ]
     ggw = bpw / 3.0
-    bw = 13.5
+    bw = 7.2
     for idx, (sc_key, glabel) in enumerate(div_labels):
         cx = bx0 + (idx + 0.5) * ggw
         if idx > 0:
             pdf.line(bx0 + idx * ggw, by0, bx0 + idx * ggw, by0 + bph, color=C_GRID, lw=0.7, dash=[2, 2])
-        ow_a = _ow_rate(sc_key, "A")
-        ow_b = _ow_rate(sc_key, "B")
-        gp_a = _gpt_rate(sc_key, "A")
-        gp_b = _gpt_rate(sc_key, "B")
-        bars = [
-            (-2 * bw - 4.0, ow_a, C_VERMILION),
-            (-bw - 2.5, ow_b, C_BLUE),
-            (2.5, gp_a, C_VERMILION),
-            (bw + 4.0, gp_b, C_BLUE),
-        ]
-        for off, (fk, nn), col in bars:
-            rate = fk / nn if nn else 0.0
-            bh = bph * rate
-            pdf.rect(cx + off, by0, bw, max(bh, 0.8), fill=col, stroke=C_INK, lw=0.4)
-            pdf.text(cx + off + bw / 2.0, by0 + bh + 3.0, f"{fk}/{nn}", size=4.6, bold=True, color=C_INK, align="center")
-        pdf.text(cx - bw - 1.7, by0 - 8.5, "OW", size=5.4, bold=True, color=C_INK, align="center")
-        pdf.text(cx + bw + 1.7, by0 - 8.5, "GPT", size=5.4, bold=True, color=C_INK, align="center")
+        slot_w = (ggw - 8.0) / 4.0
+        for gidx, (vtag, vmodels) in enumerate(vendor_groups):
+            gx = bx0 + idx * ggw + 4.0 + (gidx + 0.5) * slot_w
+            ra = _grp_rate(sc_key, vmodels, "A")
+            rb = _grp_rate(sc_key, vmodels, "B")
+            for off, (fk, nn), col in [(-bw - 0.6, ra, C_VERMILION), (0.6, rb, C_BLUE)]:
+                rate = fk / nn if nn else 0.0
+                bh = bph * rate
+                pdf.rect(gx + off, by0, bw, max(bh, 0.8), fill=col, stroke=C_INK, lw=0.35)
+                pdf.text(gx + off + bw / 2.0, by0 + bh + 2.2, f"{100*rate:.0f}", size=3.8, bold=True, color=C_INK, align="center")
+            pdf.text(gx, by0 - 8.5, vtag, size=4.9, bold=True, color=C_INK, align="center")
         pdf.text(cx, by0 - 18.5, glabel, size=5.8, color=C_INK, align="center")
 
-    pdf.text(bx0 + bpw / 2.0, y_bot - 21, "OW = 4 open-weight models; GPT = gpt-5.4-mini", size=6.0, color=C_MUTED, align="center")
+    pdf.text(bx0 + bpw / 2.0, y_bot - 21, "Failure % (A=red, B=blue): OW=4, GPT=1, Cla=3, Gem=2", size=5.6, color=C_MUTED, align="center")
     pdf.text(x0, 7.0, "*Note: py_no_test_classes shows pure AST violation rate (new_nested > 0) and stratified p_CMH; see Table 11 for Manski ITT bounds.", size=5.7, color=C_MUTED)
 
     pdf.save(out_path)

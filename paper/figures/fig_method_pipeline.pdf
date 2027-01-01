@@ -16,7 +16,7 @@ endobj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
 endobj
 6 0 obj
-<< /Length 11297 >>
+<< /Length 11293 >>
 stream
 q
 1.000 1.000 1.000 rg
@@ -246,7 +246,7 @@ q
 ET Q
 q
 0.120 0.140 0.180 rg BT /F1 5.80 Tf
-1 0 0 1 90.00 184.00 Tm (Anthropic, HF Router, Nebius ZDR, Maritime) Tj
+1 0 0 1 90.00 184.00 Tm (Anthropic, Google AI Studio, HF, Nebius, Maritime) Tj
 ET Q
 q
 1.000 1.000 1.000 rg
@@ -259,7 +259,7 @@ q
 ET Q
 q
 0.120 0.140 0.180 rg BT /F1 5.80 Tf
-1 0 0 1 90.00 168.00 Tm (nebius_relay.py on 127.0.0.1 \(max_completion\)) Tj
+1 0 0 1 90.00 168.00 Tm (nebius_relay.py \(max_completion + thought_sig\)) Tj
 ET Q
 q
 1.000 1.000 1.000 rg
@@ -272,7 +272,7 @@ q
 ET Q
 q
 0.120 0.140 0.180 rg BT /F1 5.80 Tf
-1 0 0 1 90.00 152.00 Tm (systemd-run \(1 GB RAM, 200% CPU, nice 19\)) Tj
+1 0 0 1 90.00 152.00 Tm (systemd-run \(1-4 GB RAM, 200% CPU, nice 19\)) Tj
 ET Q
 q
 1.000 1.000 1.000 rg
@@ -560,7 +560,7 @@ q
 ET Q
 q
 0.120 0.140 0.180 rg BT /F1 5.85 Tf
-1 0 0 1 412.00 25.00 Tm (180 traces x 3 auditors; 3-cell + diag. & 33-FP audit) Tj
+1 0 0 1 412.00 25.00 Tm (180 traces x 3 OW + 2 frontier auditors) Tj
 ET Q
 endstream
 endobj
@@ -576,5 +576,5 @@ xref
 trailer
 << /Size 7 /Root 1 0 R >>
 startxref
-11812
+11808
 %%EOF
